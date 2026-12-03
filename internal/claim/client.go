@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/wxalerts/pws-gateway/internal/contract"
 )
 
 // DefaultAPI is the production WxAlerts API.
@@ -77,9 +79,11 @@ type mqttReply struct {
 // error with an optional new interval.
 type pollReply struct {
 	DeviceID string `json:"device_id"`
+	// MqttKey is the owner's account MQTT key, the V2 topic account segment.
+	MqttKey string `json:"mqtt_key,omitempty"`
 	// UserID is the owner's numeric account id. A server that predates
 	// contract v2 does not send it; 0 then keeps the device on the v1 topics.
-	UserID            int64     `json:"user_id"`
+	UserID            int64     `json:"user_id,omitempty"`
 	MQTT              mqttReply `json:"mqtt"`
 	CredentialVersion int       `json:"credential_version"`
 	Error             string    `json:"error"`
@@ -223,45 +227,63 @@ var ErrCredentialRejected = errors.New("claim: the server rejected this gateway'
 // identityReply is the 200 body of GET /pws/device/identity.
 type identityReply struct {
 	DeviceID string `json:"device_id"`
-	UserID   int64  `json:"user_id"`
+	MqttKey  string `json:"mqtt_key,omitempty"`
+	UserID   int64  `json:"user_id,omitempty"`
 }
+
+// Owner identifies the account that owns a gateway. The server sends the MQTT
+// key; before the key existed it sent only the integer user id.
+type Owner struct {
+	MqttKey string
+	UserID  int64
+}
+
+// Account returns the V2 topic account segment, "" when the server named none.
+func (o Owner) Account() string { return contract.AccountFor(o.MqttKey, o.UserID) }
 
 // identity asks the server who owns the gateway, authenticating with the
 // gateway's own MQTT credential (HTTP Basic over TLS).
-func (c *client) identity(ctx context.Context, deviceID, password string) (int64, error) {
+func (c *client) identity(ctx context.Context, deviceID, password string) (Owner, error) {
 	ctx, cancel := context.WithTimeout(ctx, requestTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+"/pws/device/identity", nil)
 	if err != nil {
-		return 0, err
+		return Owner{}, err
 	}
 	req.SetBasicAuth(deviceID, password)
 	req.Header.Set("Accept", "application/json")
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return 0, fmt.Errorf("%w: %s", ErrUnavailable, shortErr(err))
+		return Owner{}, fmt.Errorf("%w: %s", ErrUnavailable, shortErr(err))
 	}
 	defer func() { _ = resp.Body.Close() }()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes))
 	if err != nil {
-		return 0, fmt.Errorf("%w: %s", ErrUnavailable, shortErr(err))
+		return Owner{}, fmt.Errorf("%w: %s", ErrUnavailable, shortErr(err))
 	}
 	switch resp.StatusCode {
 	case http.StatusOK:
 		var rep identityReply
-		if err := json.Unmarshal(raw, &rep); err != nil || rep.UserID <= 0 || rep.DeviceID != deviceID {
-			return 0, fmt.Errorf("%w: unreadable reply", ErrUnavailable)
+		if err := json.Unmarshal(raw, &rep); err != nil || rep.DeviceID != deviceID {
+			return Owner{}, fmt.Errorf("%w: unreadable reply", ErrUnavailable)
 		}
-		return rep.UserID, nil
+		o := Owner{UserID: rep.UserID}
+		if contract.ValidAccountKey(rep.MqttKey) {
+			o.MqttKey = rep.MqttKey
+		}
+		if o.Account() == "" {
+			return Owner{}, fmt.Errorf("%w: unreadable reply", ErrUnavailable)
+		}
+		return o, nil
 	case http.StatusUnauthorized:
-		return 0, ErrCredentialRejected
+		return Owner{}, ErrCredentialRejected
 	default:
-		return 0, fmt.Errorf("%w: status %d", ErrUnavailable, resp.StatusCode)
+		return Owner{}, fmt.Errorf("%w: status %d", ErrUnavailable, resp.StatusCode)
 	}
 }
 
-// Identity returns the numeric account id of the account that owns this
+// Identity returns the owner (MQTT key and/or numeric account id) of the account that owns this
 // gateway, from GET /pws/device/identity.
-func (m *Manager) Identity(ctx context.Context, deviceID, password string) (int64, error) {
+func (m *Manager) Identity(ctx context.Context, deviceID, password string) (Owner, error) {
 	return m.api.identity(ctx, deviceID, password)
 }

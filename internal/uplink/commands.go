@@ -65,7 +65,7 @@ func (u *Uplink) commandWorker(ctx context.Context) {
 // Anything that fails a check is logged at warn and ignored without an ack.
 func (u *Uplink) handleCommand(ctx context.Context, topic string, payload []byte) {
 	pt, err := contract.ParseTopic(topic)
-	if err != nil || pt.Kind != contract.KindCmd || pt.DeviceID != u.opts.DeviceID || pt.UserID != u.opts.UserID {
+	if err != nil || pt.Kind != contract.KindCmd || pt.DeviceID != u.opts.DeviceID || pt.Account != u.opts.Account {
 		u.log.Warn("ignored message on unexpected topic", "topic", topic)
 		return
 	}

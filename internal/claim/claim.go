@@ -16,6 +16,7 @@ import (
 
 	"github.com/wxalerts/pws-gateway/internal/atomicfile"
 	"github.com/wxalerts/pws-gateway/internal/config"
+	"github.com/wxalerts/pws-gateway/internal/contract"
 	"github.com/wxalerts/pws-gateway/internal/platform"
 )
 
@@ -473,6 +474,9 @@ func (m *Manager) storeCredentials(rep pollReply) error {
 		user = rep.DeviceID
 	}
 	body := map[string]any{"username": user, "password": rep.MQTT.Password}
+	if contract.ValidAccountKey(rep.MqttKey) {
+		body["mqtt_key"] = rep.MqttKey
+	}
 	if rep.UserID > 0 {
 		body["user_id"] = rep.UserID
 	}

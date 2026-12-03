@@ -11,16 +11,21 @@ every other message keeps its v1 schema.
 
 | Area | v1 | v2 | Breaking? |
 | --- | --- | --- | --- |
-| Topic tree | `pws/{device_id}/{leaf}` | `V2/{user_id}/PWS/{device_id}/{leaf}` | Yes for a subscriber: a new tree. Additive for the server: both are served. |
+| Topic tree | `pws/{device_id}/{leaf}` | `V2/{account}/PWS/{device_id}/{leaf}` | Yes for a subscriber: a new tree. Additive for the server: both are served. |
 | Leaves | status, obs, tel, event, update, ack/{cmd_id}, cmd/{type} | the same leaves | No |
 | Credential | username = client id = device id, server issued password | unchanged | No |
 | `obs` payload | `v: 0`, `buckets[].stations[]` (one entry per radio sensor) | `v: 2`, `buckets[]` is one combined record per bucket | Yes, new shape. Not valid on the other tree. |
 | `tel`, `event`, `update`, `status`, `ack`, `cmd` | v1 schemas, `v: 0` | identical payloads | No |
 | Command signature | Ed25519 over canonical `{id, type, device_id, exp, body}` | unchanged. The topic is not signed, so a command is valid on either tree. | No |
 
-`{user_id}` is the owner's numeric account id, returned by the claim flow
-(`POST /pws/claim/poll` carries `user_id` next to `device_id`). It is written in
-canonical decimal: no sign, no leading zeros.
+`{account}` is the owner's account MQTT key, returned by the claim flow
+(`POST /pws/claim/poll` carries `mqtt_key` next to `device_id`). It is 12
+characters matching `^[a-km-np-z2-9]{12}$` (lower case letters and digits
+without `l`, `o`, `0`, `1`) and does not reveal how many accounts exist. Until
+the server cut the integer account id (`user_id`) is also accepted as the
+segment, in canonical decimal: no sign, no leading zeros. The gateway uses
+`mqtt_key` when the server sends a valid one, else a positive `user_id`, else
+the v1 tree. After the cut the server omits `user_id`.
 
 ## How the two versions coexist
 
@@ -31,12 +36,12 @@ canonical decimal: no sign, no leading zeros.
   `V2/` topic, is rejected, so a mixed up client fails loudly instead of being
   half understood.
 - The gateway picks the tree from what the claim response gave it. A credential
-  with a `user_id` means V2 topics and obs v2. A credential without one (a
+  with a `mqtt_key` (or, before the cut, a `user_id`) means V2 topics and obs v2. A credential without one (a
   gateway claimed before the server returned it, or a server that predates v2)
   stays on v1. There is no negotiation and no fallback in the middle of a run.
 - Authorisation: the device may use the V2 namespace only while its owner is
-  the user in the topic. A device whose owner changes loses the old namespace
-  (the new owner's id is a different topic). The old `pws/{device_id}` namespace
+  the account in the topic. A device whose owner changes loses the old namespace
+  (the new owner's key is a different topic). The old `pws/{device_id}` namespace
   stays allowed for the device until the server stops serving v1.
 - Outbox: a message already queued when a gateway moves to V2 is published to
   the topic it was queued for. Nothing is rewritten.
@@ -135,12 +140,12 @@ See the server documentation for the rules and their limits.
 
 ## Moving a gateway to V2 without a re-claim
 
-A gateway claimed before the server returned `user_id` holds a credential and no
-user id. It learns it by calling `GET /pws/device/identity` with HTTP Basic
+A gateway claimed before the server returned the account holds a credential and no
+account. It learns it by calling `GET /pws/device/identity` with HTTP Basic
 (`device_id` and the same password it uses for the broker). The server answers
-`{device_id, user_id, credential_version}`, or the same 401 for any bad
+`{device_id, mqtt_key, credential_version}` (`user_id` instead of `mqtt_key` before the cut), or the same 401 for any bad
 credential. The gateway asks once before it first connects after an update and
-every 6 hours; when the id differs from the stored one it rewrites its credential
+every 6 hours; when the key or id differs from the stored one it rewrites its credential
 file (mode 0600, other fields kept) and restarts its uplink on the V2 topics.
 A signed `config` command was rejected for this: it must be queued and signed
 per device and can only arrive while the gateway is already connected, and it
@@ -151,8 +156,8 @@ Fallback: if the broker refuses the V2 tree as not authorized (the connect, the
 command subscription or a publish, reason 0x87), the gateway switches to the v1
 topics, reconnects with the v1 will and subscription, drops what it had queued
 for V2 and rebuilds those buckets in the v1 shape (nothing is lost), and
-remembers the refusal for 24 hours for that user id. A device whose owner
-changes gets a new credential and user id; the server stops authorizing the old
+remembers the refusal for 24 hours for that account. A device whose owner
+changes gets a new credential and account; the server stops authorizing the old
 owner's namespace at once, so a stale device falls back instead of publishing
 into it.
 
@@ -164,10 +169,10 @@ section; unchosen ambiguous groups are left out and flagged.
 
 ## Rollout
 
-1. Server first: the API returns `user_id` and authorizes both trees, the broker
+1. Server first: the API returns `mqtt_key` and authorizes both trees, the broker
    ACL for the ingest account is widened, the ingest worker subscribes to both.
    Nothing changes for a v1 gateway.
 2. Then the gateway firmware. A gateway uses V2 once its credential carries
-   `user_id`: from a fresh claim, or, for the gateway already in the field, from
+   an account (`mqtt_key`): from a fresh claim, or, for the gateway already in the field, from
    the identity call above on its first start after the update.
 3. When the last v1 gateway has updated, v1 can be retired.

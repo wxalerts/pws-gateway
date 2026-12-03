@@ -62,7 +62,7 @@ func (a *App) setupUplink() {
 			return
 		}
 		opts.Credentials = cred
-		opts.UserID = cred.UserID
+		opts.Account = cred.Account()
 		if ca := filepath.Join(a.deps.DataDir, caFileName); fileExists(ca) {
 			opts.CAFile = ca
 		}
@@ -206,7 +206,7 @@ func (a *App) refreshIdentity(ctx context.Context) bool {
 	}
 	rctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	id, err := a.claim.Identity(rctx, cfg.DeviceID, cred.Password)
+	owner, err := a.claim.Identity(rctx, cfg.DeviceID, cred.Password)
 	switch {
 	case errors.Is(err, claim.ErrCredentialRejected):
 		a.log.Warn("the server does not accept this gateway's credential, owner id not refreshed")
@@ -214,15 +214,19 @@ func (a *App) refreshIdentity(ctx context.Context) bool {
 	case err != nil:
 		a.log.Info("could not ask the server who owns this gateway", "err", err)
 		return false
-	case id == cred.UserID:
+	case owner.MqttKey == cred.MqttKey && owner.UserID == cred.UserID:
 		return false
 	}
-	cred.UserID = id
+	changed := owner.Account() != cred.Account()
+	cred.MqttKey, cred.UserID = owner.MqttKey, owner.UserID
 	if err := uplink.SaveCredentials(path, cred); err != nil {
 		a.log.Error("could not store the owner id", "err", err)
 		return false
 	}
-	a.log.Info("owner id updated, using the V2 topics from the next connection", "user_id", id)
+	if !changed {
+		return false
+	}
+	a.log.Info("owner account updated, using the V2 topics from the next connection", "account", owner.Account())
 	return true
 }
 

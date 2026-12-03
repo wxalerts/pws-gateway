@@ -94,7 +94,7 @@ func TestCombineEmptyBucketSkipped(t *testing.T) {
 }
 
 func v2ObsTopic() string {
-	return contract.Scope{DeviceID: testDevice, UserID: 42}.Topic(contract.KindObs)
+	return contract.Scope{DeviceID: testDevice, Account: "42"}.Topic(contract.KindObs)
 }
 
 // TestV2UplinkPublishesOnV2Topics: a device with a user id publishes the
@@ -103,7 +103,7 @@ func TestV2UplinkPublishesOnV2Topics(t *testing.T) {
 	b := newBroker(t)
 	r := newRig(t, time.Date(2026, 11, 16, 14, 1, 0, 0, time.UTC))
 	r.writeBuckets(time.Date(2026, 11, 16, 13, 45, 0, 0, time.UTC), 3)
-	u := r.connected(b, func(o *Options) { o.UserID = 42 })
+	u := r.connected(b, func(o *Options) { o.Account = "42" })
 
 	if n, err := u.obsCycle(context.Background()); err != nil || n != 1 {
 		t.Fatalf("obsCycle = %d, %v", n, err)
@@ -124,7 +124,7 @@ func TestV2UplinkPublishesOnV2Topics(t *testing.T) {
 	}
 	// The status message is on the V2 tree too.
 	waitFor(t, 5*time.Second, "v2 status", func() bool {
-		return b.count(contract.Scope{DeviceID: testDevice, UserID: 42}.Topic(contract.KindStatus)) > 0
+		return b.count(contract.Scope{DeviceID: testDevice, Account: "42"}.Topic(contract.KindStatus)) > 0
 	})
 }
 
@@ -176,7 +176,7 @@ func TestFallsBackToV1WhenV2PublishIsRefused(t *testing.T) {
 	b := newDenyingBroker(t, false)
 	r := newRig(t, time.Date(2026, 11, 16, 14, 1, 0, 0, time.UTC))
 	r.writeBuckets(time.Date(2026, 11, 16, 13, 45, 0, 0, time.UTC), 3)
-	u := r.uplink(func(o *Options) { o.BrokerURL = b.url(); o.TLS = nil; o.UserID = 42 })
+	u := r.uplink(func(o *Options) { o.BrokerURL = b.url(); o.TLS = nil; o.Account = "42" })
 	// A V2 observation message is queued before the device ever connects.
 	if n, err := u.obsCycle(context.Background()); err != nil || n != 1 {
 		t.Fatalf("obsCycle = %d, %v", n, err)
@@ -200,12 +200,12 @@ func TestFallsBackToV1WhenV2PublishIsRefused(t *testing.T) {
 		t.Fatal("scope must be v1 after the fallback")
 	}
 	// A restart soon after starts on v1 without trying V2 again.
-	again := r.uplink(func(o *Options) { o.UserID = 42 })
+	again := r.uplink(func(o *Options) { o.Account = "42" })
 	if again.scope().V2() {
 		t.Fatal("a recent refusal for the same user id must start on v1")
 	}
 	// A different owner is tried on V2.
-	other := r.uplink(func(o *Options) { o.UserID = 43 })
+	other := r.uplink(func(o *Options) { o.Account = "43" })
 	if !other.scope().V2() {
 		t.Fatal("a new user id must try V2")
 	}
@@ -216,7 +216,7 @@ func TestFallsBackToV1WhenV2PublishIsRefused(t *testing.T) {
 func TestFallsBackToV1WhenTheCommandSubscriptionIsRefused(t *testing.T) {
 	b := newDenyingBroker(t, true)
 	r := newRig(t, time.Date(2026, 11, 16, 14, 1, 0, 0, time.UTC))
-	u := r.connected(b, func(o *Options) { o.UserID = 42 })
+	u := r.connected(b, func(o *Options) { o.Account = "42" })
 	waitFor(t, 15*time.Second, "fallback", func() bool { return u.v1Fallback.Load() })
 	waitFor(t, 15*time.Second, "v1 status", func() bool {
 		return b.count(contract.Scope{DeviceID: testDevice}.Topic(contract.KindStatus)) > 0 && u.connected.Load()

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.wxalerts.org/pws/v0/obs2.schema.json",
   "title": "PWS obs message, contract v2",
-  "description": "Observation records published by the gateway on V2/{user_id}/PWS/{device_id}/obs (QoS 1, not retained). In contract v2 the gateway is the weather station: it combines every sensor it hears into ONE record per bucket, so there is no per station array. Each record says whether it was sent live or backfilled and whether the gateway clock was synced when it was recorded. Delivery is at least once: the server dedupes on (device_id, bucket start rounded down to interval_s). The payload version is 2 and is not accepted on the old pws/ topics; the old shape (v 0, obs.schema.json) is not accepted on the V2 topics.",
+  "description": "Observation records published by the gateway on V2/{account}/PWS/{device_id}/obs (QoS 1, not retained). In contract v2 the gateway is the weather station: it combines every sensor it hears into ONE record per bucket, so there is no per station array. Each record says whether it was sent live or backfilled and whether the gateway clock was synced when it was recorded. Delivery is at least once: the server dedupes on (device_id, bucket start rounded down to interval_s). The payload version is 2 and is not accepted on the old pws/ topics; the old shape (v 0, obs.schema.json) is not accepted on the V2 topics.",
   "type": "object",
   "properties": {
     "v": { "description": "Payload version. Always 2 for this schema. This is how the server tells the two obs shapes apart.", "const": 2 },

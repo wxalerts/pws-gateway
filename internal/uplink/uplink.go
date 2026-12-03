@@ -72,10 +72,11 @@ type Collector interface {
 // Options configures an Uplink. Zero values take the defaults noted.
 type Options struct {
 	DeviceID string
-	// UserID is the owner's numeric account id from the claim response. When
-	// it is set the uplink uses the V2 topic tree and the V2 obs record; when
-	// it is 0 (an older claim) it keeps the v1 topics and the v1 obs shape.
-	UserID int64
+	// Account is the owner's account segment (MQTT key, or decimal account
+	// id) from the claim response. When it is set the uplink uses the V2
+	// topic tree and the V2 obs record; when it is empty (an older claim) it
+	// keeps the v1 topics and the v1 obs shape.
+	Account string
 	// BrokerURL is mqtts://host:port (or mqtt:// for tests). Not needed in
 	// DryRun.
 	BrokerURL   string
@@ -204,19 +205,18 @@ func New(opts Options) (*Uplink, error) {
 }
 
 // restoreFallback starts on the v1 topics when a recent run was refused on the
-// V2 ones for this same user id. The marker expires after V1FallbackFor so a
+// V2 ones for this same account. The marker expires after V1FallbackFor so a
 // server that has since been fixed is tried again.
 func (u *Uplink) restoreFallback() {
-	if u.opts.UserID <= 0 || u.opts.Store == nil {
+	if u.opts.Account == "" || u.opts.Store == nil {
 		return
 	}
 	v, ok, err := u.opts.Store.Get(context.Background(), V1FallbackKey)
 	if err != nil || !ok {
 		return
 	}
-	var uid int64
-	var at string
-	if _, err := fmt.Sscanf(v, "%d %s", &uid, &at); err != nil || uid != u.opts.UserID {
+	var acct, at string
+	if _, err := fmt.Sscanf(v, "%s %s", &acct, &at); err != nil || acct != u.opts.Account {
 		return
 	}
 	if t, err := time.Parse(time.RFC3339, at); err == nil && u.now().Sub(t) < V1FallbackFor {
@@ -618,7 +618,7 @@ func (u *Uplink) scope() contract.Scope {
 	if u.v1Fallback.Load() {
 		return contract.Scope{DeviceID: u.opts.DeviceID}
 	}
-	return contract.Scope{DeviceID: u.opts.DeviceID, UserID: u.opts.UserID}
+	return contract.Scope{DeviceID: u.opts.DeviceID, Account: u.opts.Account}
 }
 
 // reasonNotAuthorized is the MQTT 5 reason code for a refused topic or login.
@@ -672,7 +672,7 @@ func (u *Uplink) switchToV1() {
 		return
 	}
 	u.connected.Store(false)
-	mark := fmt.Sprintf("%d %s", u.opts.UserID, u.now().UTC().Format(time.RFC3339))
+	mark := fmt.Sprintf("%s %s", u.opts.Account, u.now().UTC().Format(time.RFC3339))
 	if err := u.opts.Store.Set(ctx, V1FallbackKey, mark); err != nil {
 		u.log.Warn("could not remember the V2 refusal", "err", err)
 	}
