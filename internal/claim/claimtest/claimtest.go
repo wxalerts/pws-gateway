@@ -140,15 +140,26 @@ func (f *Fake) Outage() {
 }
 
 // Approve queues the success answer: the owner approved the code.
-func (f *Fake) Approve(deviceID, password string) {
-	f.push(http.StatusOK, map[string]any{
+func (f *Fake) Approve(deviceID, password string) { f.ApproveOwned(deviceID, password, "", 0) }
+
+// ApproveOwned is Approve with the owner fields: mqtt_key when not empty and
+// user_id when positive, like the server before and after the key cut.
+func (f *Fake) ApproveOwned(deviceID, password, mqttKey string, userID int64) {
+	body := map[string]any{
 		"device_id": deviceID,
 		"mqtt": map[string]any{
 			"url": f.BrokerURL, "host": "pws-mqtt.wxalerts.org", "port": 443, "transport": "wss",
 			"path": "/mqtt", "username": deviceID, "client_id": deviceID, "password": password,
 		},
 		"credential_version": 1,
-	})
+	}
+	if mqttKey != "" {
+		body["mqtt_key"] = mqttKey
+	}
+	if userID > 0 {
+		body["user_id"] = userID
+	}
+	f.push(http.StatusOK, body)
 }
 
 // HWIDs returns every hw_id start received.

@@ -446,3 +446,34 @@ func TestStartSendsTheHashedHardwareID(t *testing.T) {
 		t.Fatalf("hw_id = %v want %s", ids, want)
 	}
 }
+
+func TestSuccessStoresTheMqttKeyAndUserID(t *testing.T) {
+	for name, c := range map[string]struct {
+		key     string
+		uid     int64
+		account string
+	}{
+		"key only": {"k3m9x2q7rwtz", 0, "k3m9x2q7rwtz"},
+		"both":     {"k3m9x2q7rwtz", 42, "k3m9x2q7rwtz"},
+		"uid only": {"", 42, "42"},
+		"bad key":  {"NOT-A-KEY", 42, "42"},
+		"no owner": {"", 0, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t)
+			r.api.ApproveOwned("d_abcdefghij", "s3cret-password-value", c.key, c.uid)
+			r.run()
+			if _, err := r.m.Start(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			r.waitState(claim.Claimed)
+			cred, err := uplink.LoadCredentials(claim.CredentialPath(r.dir, r.cfg.Get().Uplink))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cred.Account() != c.account {
+				t.Fatalf("account = %q, want %q (%+v)", cred.Account(), c.account, cred)
+			}
+		})
+	}
+}

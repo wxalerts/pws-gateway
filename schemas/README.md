@@ -16,7 +16,7 @@ there is exactly one copy of each schema in this repository.
 | File | Message | Topic |
 | --- | --- | --- |
 | `common.schema.json` | shared `$defs` (device id, station key, timestamp, field types, canonical field list, signature) | none |
-| `obs2.schema.json` | contract v2 observation record, one combined record per bucket (`v` 2) | `V2/{user_id}/PWS/{device_id}/obs` |
+| `obs2.schema.json` | contract v2 observation record, one combined record per bucket (`v` 2) | `V2/{account}/PWS/{device_id}/obs` |
 | `status.schema.json` | connection state, a JSON string `"online"` or `"offline"` | `pws/{device_id}/status` (retained) |
 | `obs.schema.json` | observation buckets | `pws/{device_id}/obs` |
 | `tel.schema.json` | device health | `pws/{device_id}/tel` |

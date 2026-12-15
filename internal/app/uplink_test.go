@@ -178,3 +178,31 @@ func TestIdentityRefreshChangesNothingWhenRejectedOrUnreachable(t *testing.T) {
 		t.Fatalf("file changed: %s", got)
 	}
 }
+
+// TestIdentityRefreshAcceptsAKeyWithoutUserID: after the server cut the reply
+// has mqtt_key and no user_id; an old credential with only user_id is rewritten.
+func TestIdentityRefreshAcceptsAKeyWithoutUserID(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"device_id":"d_8f3a","mqtt_key":"k3m9x2q7rwtz","credential_version":1}`))
+	}))
+	t.Cleanup(srv.Close)
+	a, dir, _ := newUplinkApp(t, func(c *config.Config) { c.Uplink.DeviceID = "d_8f3a" },
+		func(d *Deps) { d.ClaimAPI = srv.URL })
+	path := filepath.Join(dir, "uplink.credential")
+	if err := os.WriteFile(path, []byte(`{"username":"d_8f3a","password":"pw","user_id":42}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if !a.refreshIdentity(context.Background()) {
+		t.Fatal("moving from the user id to the key must report a change")
+	}
+	cred, err := uplink.LoadCredentials(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cred.MqttKey != "k3m9x2q7rwtz" || cred.UserID != 0 || cred.Account() != "k3m9x2q7rwtz" {
+		t.Fatalf("credential after refresh: %+v", cred)
+	}
+	if a.refreshIdentity(context.Background()) {
+		t.Fatal("an unchanged key must not report a change")
+	}
+}

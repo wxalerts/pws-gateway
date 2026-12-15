@@ -11,6 +11,7 @@ import (
 	"os"
 
 	"github.com/wxalerts/pws-gateway/internal/atomicfile"
+	"github.com/wxalerts/pws-gateway/internal/contract"
 )
 
 // Credentials is the content of the credential file named by
@@ -19,16 +20,23 @@ import (
 type Credentials struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
-	// UserID is the owner's numeric account id from the claim response. When
-	// present the uplink uses the V2 topics V2/{user_id}/PWS/{device_id}/...;
-	// a credential file without it (claimed before contract v2) keeps the v1
-	// topics.
+	// MqttKey is the owner's account MQTT key from the claim response. When
+	// present the uplink uses the V2 topics V2/{mqtt_key}/PWS/{device_id}/...
+	MqttKey string `json:"mqtt_key,omitempty"`
+	// UserID is the owner's numeric account id, sent by servers that predate
+	// the MQTT key. It is the V2 account segment only when MqttKey is empty.
+	// A credential file with neither (claimed before contract v2) keeps the
+	// v1 topics.
 	UserID int64 `json:"user_id,omitempty"`
 	// ClientCertFile and ClientKeyFile are optional PEM paths for mutual TLS.
 	// Both or neither.
 	ClientCertFile string `json:"client_cert_file,omitempty"`
 	ClientKeyFile  string `json:"client_key_file,omitempty"`
 }
+
+// Account returns the V2 topic account segment: the MQTT key, else the decimal
+// user id, else "" (v1 topics).
+func (c Credentials) Account() string { return contract.AccountFor(c.MqttKey, c.UserID) }
 
 // LogValue implements slog.LogValuer so a Credentials passed to a logger by
 // mistake prints no secret.
@@ -65,6 +73,9 @@ func LoadCredentials(path string) (Credentials, error) {
 	}
 	if c.UserID < 0 {
 		return Credentials{}, fmt.Errorf("%w: user_id must be a positive account id", ErrCredentials)
+	}
+	if c.MqttKey != "" && !contract.ValidAccountKey(c.MqttKey) {
+		return Credentials{}, fmt.Errorf("%w: mqtt_key is not a valid account key", ErrCredentials)
 	}
 	if (c.ClientCertFile == "") != (c.ClientKeyFile == "") {
 		return Credentials{}, fmt.Errorf("%w: client_cert_file and client_key_file must be set together", ErrCredentials)

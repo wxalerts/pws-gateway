@@ -82,7 +82,7 @@ func (*Obs) Kind() Kind { return KindObs }
 
 // Obs2 is the V2 observation message: one combined record per bucket, because
 // the gateway is the weather station. Published on
-// V2/{user_id}/PWS/{device_id}/obs.
+// V2/{account}/PWS/{device_id}/obs.
 type Obs2 struct {
 	V         int       `json:"v"`
 	DeviceID  string    `json:"device_id"`
