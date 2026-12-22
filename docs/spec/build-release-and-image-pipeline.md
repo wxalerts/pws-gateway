@@ -27,7 +27,8 @@ Free CI via GitHub, reproducible SD card images.
 - Signing secret is held in Infisical. See
   [Auto-update and rollback](auto-update-and-rollback.md) for the CI signing
   design.
-- Distribution through Raspberry Pi Imager's custom repository option (verify).
+- Distribution through Raspberry Pi Imager's custom repository option. Verified
+  from the documentation, see "Raspberry Pi Imager repository" below.
 - Specs move into the repo for development: contract, JSON Schemas, conventions
   file, milestones with acceptance tests. (Done: this directory.)
 
@@ -48,9 +49,57 @@ Updated 2026-11-16 in repo:
   original Design bullet said. GitHub Releases carry the flashable image and
   the GPL source tarballs.
 
+## Raspberry Pi Imager repository
+
+Read from the Imager sources and documentation on 2026-12-21 (issue 9). Not yet
+tried with a real image.
+
+A third-party list cannot be added to Imager's default list from our side. The
+user has to point Imager at it once, in one of these ways:
+
+- Imager 2.x: App Options, Content Repository, Edit, "Use custom URL" (or "Use
+  custom file"), then Apply & Restart. Imager switches to that list instead of
+  the default one until it is set back.
+- Imager 2.0.3 and later: a link, `rpi-imager://open?repo=<url>`. Imager asks the
+  user to confirm a remote repository. This is the best fit for a button on the
+  setup page. A downloaded `.rpi-imager-manifest` file opens in Imager too.
+- Any version: `rpi-imager --repo <url>`, which needs a terminal or a shortcut.
+
+The list is one JSON document with a top level `os_list` array and an optional
+`imager` object. Each image entry needs all of these:
+
+| Key | Content |
+| --- | --- |
+| `name`, `description`, `icon` | shown in the OS list; icon 40x40 SVG or PNG |
+| `url` | the compressed image: `.xz`, `.gz` or `.zip`; prefer `.xz` |
+| `image_download_size` | compressed size in bytes |
+| `extract_size`, `extract_sha256` | size and SHA-256 of the image after decompression |
+| `release_date` | `YYYY-MM-DD` |
+| `devices` | board tags, for example `["pi4", "pi5"]`; take the exact tags from the official list when publishing |
+
+- Checksums: Imager refuses an image whose decompressed hash differs from
+  `extract_sha256`. It is a corruption check, not a signature: whoever can change
+  the list can change the hash, so the list and the images are served over HTTPS
+  from storage only the release job can write.
+- Updates: there is no push. A release uploads the image under a new versioned
+  name and then replaces the JSON with the new `url`, sizes, hash and date. Old
+  images stay so a list already loaded keeps working.
+- Customisation: set `"init_format": "none"`, because first boot setup is ours.
+  Leaving the key out makes Imager 1.x treat the image as `systemd`.
+- Imager reports the chosen image to Raspberry Pi's statistics service unless the
+  user opts out.
+
+Not stated by the documentation, so to be checked with a first image: whether a
+third-party list needs `imager.devices`, how long a fetched list is cached, and
+whether plain HTTP is refused.
+
+Sources: the `rpi-imager` README, `doc/json-schema/os-list-schema.json`,
+`doc/schema-notes.md`, `doc/os_customisation_formats.md` and release notes for
+2.0.3; <https://www.raspberrypi.com/news/how-to-add-your-own-images-to-imager/>;
+<https://www.raspberrypi.com/documentation/computers/imager.html>.
+
 ## Open
 
 - GitHub arm64 runner availability for public repos; QEMU fallback otherwise.
-- Raspberry Pi Imager custom repository support (verify).
 - rtldavis needs an older Go toolchain according to reports; pin it in CI when
   the Davis module is built (post-v1).
