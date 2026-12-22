@@ -124,10 +124,15 @@ still dedupes whole messages.
 v1 said the server rejects more than 4 messages a minute per device while the
 outbox policy replays one message a second. v2 resolves it on the device: the
 replay pace is one message every 15 seconds (4 a minute), so a replay never
-trips the limit and the server needs no exemption. A 14 day backlog is about
-4000 records, 200 messages, and drains in under an hour. Live messages queue
-behind a backlog in the outbox; that delay is accepted because the records are
-idempotent and oldest first.
+trips the limit and the server needs no exemption.
+
+How long a backlog takes to drain depends on why it built up. A gateway that ran
+offline keeps building its normal messages, one `obs` (3 records) and one `tel`
+every 15 minutes, so 14 days is 2688 messages and drains in about 11 hours. Only
+a backlog built in one go (after the clock synchronizes, or a `resync`) is packed
+20 records to a message: 14 days is then about 200 messages, under an hour. Live
+messages queue behind a backlog in the outbox; that delay is accepted because the
+records are idempotent and oldest first.
 
 ## Server side station link: APRS and CWOP
 
