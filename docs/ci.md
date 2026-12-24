@@ -14,12 +14,12 @@ cancel-in-progress, so pushing a fix to a branch cancels the stale run.
 
 | Job | Runner | What it does |
 | --- | --- | --- |
-| `go` | `ubuntu-24.04` | `gofmt -l`, `golangci-lint run` (pinned v2 version from the workflow `env`), `go vet ./...`, `go build ./...`, `go test -race ./...` |
-| `go-arm64` | `ubuntu-24.04-arm` | `go build ./...` and `go test -race ./...` natively on arm64, the architecture the gateway ships to |
-| `web` | `ubuntu-24.04` | `npm ci`, `npm run lint`, `npm run build`, `npm test` inside `web/`. Every step is guarded with `hashFiles('web/package.json') != ''` so CI passes before the UI lands |
-| `schemas` | `ubuntu-24.04` | `make schemas`, guarded on `tools/schemacheck/*.go` existing |
-| `govulncheck` | `ubuntu-24.04` | `govulncheck ./...` against the Go vulnerability database |
-| `deploy` | `ubuntu-24.04` | `docker build --check` on both Dockerfiles (lint only, no stages run) and `docker compose config` on the Pi compose file |
+| `go` | `ubuntu-latest` | `gofmt -l`, `golangci-lint run` (pinned v2 version from the workflow `env`), `go vet ./...`, `go build ./...`, `go test -race ./...` |
+| `go-arm64` | `ubuntu-24.04-arm`, only when the repository variable `ARM64_RUNNER` is `true` (skipped otherwise) | `go build ./...` and `go test -race ./...` natively on arm64, the architecture the gateway ships to |
+| `web` | `ubuntu-latest` | `npm ci`, `npm run lint`, `npm run build`, `npm test` inside `web/`. Every step is guarded with `hashFiles('web/package.json') != ''` so CI passes before the UI lands |
+| `schemas` | `ubuntu-latest` | `make schemas`, guarded on `tools/schemacheck/*.go` existing |
+| `govulncheck` | `ubuntu-latest` | `govulncheck ./...` against the Go vulnerability database |
+| `deploy` | `ubuntu-latest` | `docker build --check` on both Dockerfiles (lint only, no stages run) and `docker compose config` on the Pi compose file |
 
 Steps that would fail on an empty module (golangci-lint, govulncheck) are
 guarded with `hashFiles('**/*.go') != ''`; `go build`, `go vet` and `go test`
@@ -72,9 +72,15 @@ reasoning is in the header comment of the workflow.
 
 ## Runner choices and what was verified
 
-- All jobs use GitHub hosted runners. The repository is public, so standard
-  hosted runners are free and unlimited.
-- Native arm64 is used for `go-arm64`. Verified on 2026-11-16 against
+- All jobs use the org runner through the label `ubuntu-latest`. It is one
+  shared self-hosted machine, so fork pull request runs need maintainer
+  approval in the repository settings, and the `sign` job never uses it:
+  it runs on the label in the repository variable `RELEASE_SIGNING_RUNNER`
+  and is skipped when that is empty.
+- No arm64 runner is registered, so `go-arm64` is skipped until the variable
+  `ARM64_RUNNER` is set to `true` and a runner with the label
+  `ubuntu-24.04-arm` exists. The notes below on GitHub hosted arm64 runners
+  are historical. Native arm64 was chosen for `go-arm64`. Verified on 2026-11-16 against
   https://docs.github.com/en/actions/reference/runners/github-hosted-runners:
   the public repository table lists Linux arm64 runners with labels
   `ubuntu-24.04-arm`, `ubuntu-22.04-arm` and `ubuntu-26.04-arm` (4 vCPU,
@@ -88,10 +94,10 @@ reasoning is in the header comment of the workflow.
   so QEMU only runs the tiny distroless final stage and the rtl_433 Debian
   stages. If the rtl_433 arm64 build becomes slow, split the image build into
   a matrix over `ubuntu-24.04` and `ubuntu-24.04-arm` and merge manifests.
-- The `sign` job may later need a self-hosted runner on the LAN if a tunnel to
-  Infisical is not acceptable. If so, label it and select it for that job
-  only. Everything else stays hosted: a self-hosted runner on a public
-  repository executes pull request code and must never be used by `ci.yml`.
+- The `sign` job runs on a dedicated runner chosen by `RELEASE_SIGNING_RUNNER`
+  (for example on the LAN, if a tunnel to Infisical is not acceptable). That
+  runner must never be used by `ci.yml`: a runner that executes pull request
+  code must not hold or reach the signing key.
 
 ## Pinned actions
 
