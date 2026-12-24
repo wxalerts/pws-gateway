@@ -63,5 +63,5 @@ and a replay of `testdata/real/acurite-433-20261116.jsonl`.
 - Reconnect backoff is exponential from 5 s to 5 min with plus or minus 20%
   jitter.
 - Not done yet: remote commit-confirm for `config`, the `bundle`,
-  `update-check` and `diag` handlers (they ack `not_implemented`), the
-  `fleetsim` tool, and testing against a real EMQX broker.
+  `update-check` and `diag` handlers (they ack `not_implemented`), and testing
+  against a real EMQX broker.
