@@ -1,8 +1,8 @@
 // Command fleetsim connects many simulated gateways to a test broker, so the
 // server side and the send jitter can be exercised before real devices exist.
 //
-//	fleetsim -devices 10000 -users users.csv            # write the logins, then exit
-//	fleetsim -devices 10000 -duration 30m               # two full send cycles
+//	fleetsim -devices 10000 -secret SEED -users users.csv # write the logins, then exit
+//	fleetsim -devices 10000 -secret SEED -duration 30m  # two full send cycles
 //	fleetsim -devices 500 -duration 2m -speed 15        # a 15 minute cycle each minute
 //
 // See README.md in this directory.
