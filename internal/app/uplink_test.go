@@ -182,7 +182,7 @@ func TestIdentityRefreshChangesNothingWhenRejectedOrUnreachable(t *testing.T) {
 // TestIdentityRefreshAcceptsAKeyWithoutUserID: after the server cut the reply
 // has mqtt_key and no user_id; an old credential with only user_id is rewritten.
 func TestIdentityRefreshAcceptsAKeyWithoutUserID(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`{"device_id":"d_8f3a","mqtt_key":"k3m9x2q7rwtz","credential_version":1}`))
 	}))
 	t.Cleanup(srv.Close)
