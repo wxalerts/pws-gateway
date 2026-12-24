@@ -216,10 +216,23 @@ schema:
 { "v": 0, "id": "c_01", "ok": true, "error": null, "ts": "2026-11-16T14:15:04Z", "detail": {} }
 ```
 
-## Outbox policy (proposed, validate in the spike)
+## Outbox policy (measured, issue 4)
 
-- Estimate: about 3 KB per 5-minute bucket.
-- Cap: 14 days or 25 MB, whichever comes first.
+- Size, measured by `TestOutboxSizing` (`internal/uplink/outbox_size_test.go`)
+  with every canonical field present and one `tel` every 15 minutes:
+
+  | Stations | Raw | v1 bucket | v2 bucket | v1 days to 25 MB | v2 days to 25 MB |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | no | 0.9 KB | 0.9 KB | 88 | 90 |
+  | 1 | yes | 1.1 KB | 1.1 KB | 76 | 76 |
+  | 3 | no | 2.7 KB | 1.4 KB | 33 | 61 |
+  | 3 | yes | 3.2 KB | 2.0 KB | 28 | 44 |
+  | 10 | no | 8.7 KB | 1.4 KB | 10 | 61 |
+  | 10 | yes | 10.4 KB | 3.3 KB | 9 | 27 |
+
+  The first estimate, 3 KB per bucket, matches three stations on v1.
+- Cap: 14 days or 25 MB, whichever comes first. The age limit applies first in
+  every mix measured except ten stations on v1.
 - Drop order: oldest events and telemetry first, then oldest observation
   buckets. Never drop the last 24 hours.
 - Local SQLite history stays intact. The server detects gaps from `seq` and
@@ -230,7 +243,6 @@ schema:
 ## Open
 
 - Final canonical field list once the first sensor test matrix is done.
-- Outbox overflow numbers are proposed above. Validate them in the spike.
 - The replay rate (1 message per second) exceeded the server rate limit (4
   messages per minute per device). Resolved in [contract v2](mqtt-v2.md): the
   device paces replay to one message every 15 seconds, and the server needs no
