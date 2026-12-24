@@ -1,6 +1,6 @@
 # Continuous integration for pull requests and pushes to main.
 #
-# Every job runs on a free GitHub hosted runner (public repository). No job
+# Every job runs on the org runner (label ubuntu-latest). No job
 # receives secrets, so a pull request from a fork gets the same checks as a
 # push by a maintainer. Release signing lives in release.yml.
 #
@@ -16,6 +16,8 @@ on:
       - 'scripts/pr-review.mjs'
       - '.github/workflows/review.yml'
       - 'AGENTS.md'
+      - 'docs/**'
+      - '**/*.md'
   push:
     branches: [main]
     paths-ignore:
@@ -23,6 +25,8 @@ on:
       - 'scripts/pr-review.mjs'
       - '.github/workflows/review.yml'
       - 'AGENTS.md'
+      - 'docs/**'
+      - '**/*.md'
 
 permissions:
   contents: read
@@ -41,7 +45,7 @@ env:
 jobs:
   go:
     name: Go (amd64)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,9 +94,10 @@ jobs:
 
   go-arm64:
     # Native arm64 build and test on the architecture the gateway ships to.
-    # GitHub hosted Linux arm64 runners are free for public repositories; see
-    # docs/ci.md for the reference that was checked.
     name: Go (arm64)
+    # No arm64 runner is registered yet. Set the repository variable
+    # ARM64_RUNNER to true once one exists with the label ubuntu-24.04-arm.
+    if: ${{ vars.ARM64_RUNNER == 'true' }}
     runs-on: ubuntu-24.04-arm
     steps:
       - name: Check out
@@ -112,7 +117,7 @@ jobs:
 
   web:
     name: Web UI
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -151,7 +156,7 @@ jobs:
 
   schemas:
     name: Schemas
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -173,7 +178,7 @@ jobs:
 
   govulncheck:
     name: govulncheck
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -199,7 +204,7 @@ jobs:
     # for the next release to surface. "docker build --check" runs the
     # Dockerfile linter without executing any build stage.
     name: Deploy files
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
