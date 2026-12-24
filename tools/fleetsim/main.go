@@ -21,6 +21,9 @@ import (
 	"time"
 )
 
+// localSecret seeds the passwords only for a broker on this machine.
+const localSecret = "fleetsim"
+
 func main() {
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, "fleetsim:", err)
@@ -40,7 +43,7 @@ func run() error {
 	flag.DurationVar(&cfg.Duration, "duration", 30*time.Minute, "how long to run after the first connect")
 	flag.Float64Var(&cfg.Speed, "speed", 1, "schedule speed factor: 15 fits a 15 minute cycle in a minute")
 	flag.Float64Var(&cfg.ConnectRate, "connect-rate", 200, "new connections per second while starting")
-	flag.StringVar(&cfg.Secret, "secret", "fleetsim", "seed for the per-device passwords")
+	flag.StringVar(&cfg.Secret, "secret", "", "seed for the per-device passwords (required with -users or -allow-remote)")
 	flag.StringVar(&cfg.Account, "account", "fzeetsim2345", "account segment for V2 topics, empty for v1 topics")
 	flag.StringVar(&users, "users", "", "write user_id,password,is_superuser rows to this file and exit")
 	flag.BoolVar(&allowRemote, "allow-remote", false, "allow a broker that is not on this machine")
@@ -49,6 +52,15 @@ func run() error {
 
 	if err := cfg.validate(); err != nil {
 		return err
+	}
+	if every <= 0 {
+		return errors.New("-report must be positive")
+	}
+	if cfg.Secret == "" {
+		if users != "" || allowRemote {
+			return errors.New("-secret is required with -users or -allow-remote")
+		}
+		cfg.Secret = localSecret
 	}
 	if users != "" {
 		return writeUsers(users, cfg)
