@@ -51,7 +51,7 @@ env:
 jobs:
   build:
     name: Build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       # Needed only to push the container images to ghcr.io on a tag.
@@ -287,7 +287,7 @@ jobs:
     # sign job to learn whether this release was signed. Runs without the
     # protected environment, so it never pages the required reviewers.
     name: Signing status
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     needs: build
     steps:
       - name: Report
@@ -305,7 +305,7 @@ jobs:
 
   sign:
     name: Sign manifest
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     needs: build
     # Both conditions are required. The tag filter guards against a future
     # trigger being added above; the variable keeps this a no-op until the
@@ -527,7 +527,7 @@ jobs:
 
   publish:
     name: Publish
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     needs: [build, sign]
     # Publish even when signing is disabled (skipped), but never when it ran
     # and failed: a failed signature must not become a half published release.
