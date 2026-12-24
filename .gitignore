@@ -3,7 +3,7 @@
 /dist/
 *.test
 *.out
-coverage.*
+/coverage.*
 
 # Web UI. The built bundle is embedded by web/embed.go, which needs the dist
 # directory to exist in a clean checkout, so only the .keep marker is tracked.
