@@ -8,7 +8,7 @@ types and validated against `schemas/`.
 
 ```
 go run ./tools/fleetsim -devices 10000 -secret SEED -users users.csv
-go run ./tools/fleetsim -devices 10000 -duration 30m
+go run ./tools/fleetsim -devices 10000 -secret SEED -duration 30m
 ```
 
 - `-users` writes `user_id,password,is_superuser` rows and exits. Load them into
