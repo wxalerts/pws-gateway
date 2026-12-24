@@ -305,13 +305,10 @@ jobs:
 
   sign:
     name: Sign manifest
-    # Never the shared org runner, which also runs pull request jobs. The
-    # variable must name a dedicated runner label; without it the job is skipped.
+    # A dedicated runner label, never the shared one that runs PR jobs.
     runs-on: ${{ vars.RELEASE_SIGNING_RUNNER }}
     needs: build
-    # All three conditions are required. The tag filter guards against a future
-    # trigger being added above; the variables keep this a no-op until the
-    # maintainer has finished the one-time setup in docs/release-signing.md.
+    # Tag, enabled flag and runner label are all required (docs/release-signing.md).
     if: startsWith(github.ref, 'refs/tags/v') && vars.RELEASE_SIGNING_ENABLED == 'true' && vars.RELEASE_SIGNING_RUNNER != ''
     environment:
       name: release-signing
