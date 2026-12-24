@@ -121,7 +121,7 @@ func (f *fleet) device(ctx context.Context, i int) {
 			go func() {
 				pctx, cancel := context.WithTimeout(ctx, publishTimeout)
 				defer cancel()
-				_, _ = cm.Publish(pctx, &paho.Publish{Topic: statusTopic, Payload: online, QoS: 1, Retain: true})
+				bestEffort(cm.Publish(pctx, &paho.Publish{Topic: statusTopic, Payload: online, QoS: 1, Retain: true}))
 			}()
 		},
 		OnConnectionDown: func() bool { f.stats.down(); return true },
@@ -135,8 +135,8 @@ func (f *fleet) device(ctx context.Context, i int) {
 	defer func() {
 		dctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
-		_, _ = cm.Publish(dctx, &paho.Publish{Topic: statusTopic, Payload: offline, QoS: 1, Retain: true})
-		_ = cm.Disconnect(dctx)
+		bestEffort(cm.Publish(dctx, &paho.Publish{Topic: statusTopic, Payload: offline, QoS: 1, Retain: true}))
+		bestEffortErr(cm.Disconnect(dctx))
 	}()
 	if cm.AwaitConnection(ctx) != nil {
 		return
@@ -175,3 +175,9 @@ func (f *fleet) publish(ctx context.Context, cm *autopaho.ConnectionManager, top
 	}
 	f.stats.published(len(data), time.Since(sent), err)
 }
+
+// bestEffort and bestEffortErr drop the result of a status publish or a
+// disconnect: a failure there is not part of what the load test measures.
+func bestEffort(_ *paho.PublishResponse, _ error) {}
+
+func bestEffortErr(error) {}

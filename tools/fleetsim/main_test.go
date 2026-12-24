@@ -30,7 +30,7 @@ type deviceAuth struct {
 
 func (h *deviceAuth) ID() string { return "device-auth" }
 func (h *deviceAuth) Provides(b byte) bool {
-	return bytes.Contains([]byte{mqtt.OnConnectAuthenticate, mqtt.OnACLCheck}, []byte{b})
+	return b == mqtt.OnConnectAuthenticate || b == mqtt.OnACLCheck
 }
 func (h *deviceAuth) OnConnectAuthenticate(cl *mqtt.Client, pk packets.Packet) bool {
 	id := string(pk.Connect.Username)
