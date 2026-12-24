@@ -11,8 +11,18 @@ name: CI
 
 on:
   pull_request:
+    paths-ignore:
+      - 'scripts/review/**'
+      - 'scripts/pr-review.mjs'
+      - '.github/workflows/review.yml'
+      - 'AGENTS.md'
   push:
     branches: [main]
+    paths-ignore:
+      - 'scripts/review/**'
+      - 'scripts/pr-review.mjs'
+      - '.github/workflows/review.yml'
+      - 'AGENTS.md'
 
 permissions:
   contents: read
