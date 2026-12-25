@@ -53,6 +53,8 @@ type Options struct {
 	// Boot is the commit-confirm machine for boot configuration changes
 	// (enabling I2C). nil makes those endpoints answer 503.
 	Boot BootChange
+	// HomeAssistant is the local publisher. nil means unavailable.
+	HomeAssistant HomeAssistantSource
 	// Relay reports the device-owned relays. nil means none.
 	Relay RelaySource
 	// Network drives the network page with commit-confirm. nil means the
@@ -101,6 +103,9 @@ func New(opts Options) (*Server, error) {
 	}
 	if opts.Readings == nil {
 		opts.Readings = NopReadings{}
+	}
+	if opts.HomeAssistant == nil {
+		opts.HomeAssistant = nopHomeAssistant{}
 	}
 	if opts.Relay == nil {
 		opts.Relay = NopRelay{}
@@ -173,6 +178,9 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/network/wifi", s.authed(s.handleNetworkWifi))
 	m.HandleFunc("GET /api/logs", s.authed(s.handleLogs))
 	m.HandleFunc("GET /api/readings", s.authed(s.handleReadings))
+	m.HandleFunc("GET /api/homeassistant", s.authed(s.handleHomeAssistant))
+	m.HandleFunc("PUT /api/homeassistant/password", s.authed(s.handleHomeAssistantPasswordPut))
+	m.HandleFunc("DELETE /api/homeassistant/password", s.authed(s.handleHomeAssistantPasswordDelete))
 	m.HandleFunc("GET /api/version", s.authed(s.handleVersion))
 	m.HandleFunc("/api/", s.handleAPINotFound)
 

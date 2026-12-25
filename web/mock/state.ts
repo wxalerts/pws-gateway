@@ -279,7 +279,7 @@ export function createState(): MockState {
     config: {
       network: { hostname: 'pwsgw', dhcp: true, address: null, gateway: null, dns: [] },
       updates: { window: '02:00-04:00', channel: 'stable' },
-      homeassistant: { enabled: false, discovery_prefix: 'homeassistant' },
+      homeassistant: { enabled: false, broker_url: '', username: '' },
     },
     pendingConfirm: null,
     update: {
