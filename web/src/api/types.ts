@@ -281,6 +281,18 @@ export interface RelayView {
 export type RelayKind = 'cwop' | 'aprs';
 
 export type RelayStatus = Record<RelayKind, RelayView>;
+export interface HomeAssistantSettings {
+  enabled: boolean;
+  broker_url: string;
+  username: string;
+}
+
+export interface HomeAssistantStatus {
+  state: 'off' | 'connecting' | 'connected' | 'error';
+  error: string;
+  sensors: number;
+  password_set: boolean;
+}
 
 export interface ModemInfo {
   model: string;

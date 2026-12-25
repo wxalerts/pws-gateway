@@ -9,6 +9,8 @@ import type {
   CwopConfig,
   Health,
   History,
+  HomeAssistantSettings,
+  HomeAssistantStatus,
   I2cEnableResult,
   I2cStatus,
   ModemStatus,
@@ -123,5 +125,12 @@ export const api = {
       `/api/history?station=${encodeURIComponent(station)}&since=${encodeURIComponent(since.toISOString())}`,
       opts,
     ),
+  homeassistant: {
+    get: (opts?: RequestOptions) => http.get<HomeAssistantStatus>('/api/homeassistant', opts),
+    save: (settings: HomeAssistantSettings) =>
+      http.put<unknown>('/api/config/homeassistant', settings),
+    setPassword: (password: string) =>
+      http.put<unknown>('/api/homeassistant/password', { password }),
+  },
   version: (opts?: RequestOptions) => http.get<Version>('/api/version', opts),
 };

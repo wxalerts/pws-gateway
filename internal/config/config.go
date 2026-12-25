@@ -203,6 +203,8 @@ type Updates struct {
 type HomeAssistant struct {
 	Enabled   bool   `json:"enabled"`
 	BrokerURL string `json:"broker_url"`
+	// Username logs in to the broker. The password is in its own file.
+	Username string `json:"username"`
 }
 
 // Relay configures third party relays. Each destination has its own relay
