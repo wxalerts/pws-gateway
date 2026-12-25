@@ -60,6 +60,10 @@ them: `no_data`, `no_position`, `bad_id`, `time_unsynced`, `connect`, `login`,
 
 ## Inputs to `map` for CWOP
 
+The Pi relays the gateway's combined record (issue 42): each kind of reading
+from the station chosen in `composite`, as uploaded to WxAlerts. "Selected
+station" below means that record on the Pi.
+
 From the `obs` bucket (see the contract): `start`, `interval_s`, and for the
 selected station `n`, `meta.alt_m`, `meta.wind_height_m` and `f`. Plus:
 

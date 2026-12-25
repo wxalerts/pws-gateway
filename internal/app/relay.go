@@ -11,6 +11,7 @@ import (
 
 	"github.com/wxalerts/pws-gateway/internal/aggregate"
 	"github.com/wxalerts/pws-gateway/internal/atomicfile"
+	"github.com/wxalerts/pws-gateway/internal/contract"
 	"github.com/wxalerts/pws-gateway/internal/relay"
 	"github.com/wxalerts/pws-gateway/internal/relay/cwop"
 	"github.com/wxalerts/pws-gateway/internal/uplink"
@@ -74,40 +75,46 @@ func (a *App) readPasscode(c cwop.Config) (string, error) {
 // relaySource adapts the rollup store to cwop.Source.
 type relaySource struct{ a *App }
 
-// Latest returns the newest closed bucket of the station and the rolling rain
-// totals, or ok=false when there is no data yet.
-func (r relaySource) Latest(ctx context.Context, key string, now time.Time) (relay.Observation, bool, error) {
+// relayLookback is how far back the newest record may be. The writer stores
+// buckets in batches, so the latest closed one is not always there yet.
+const relayLookback = 20 * time.Minute
+
+// Latest returns the newest combined record, the same values the uplink sends
+// to WxAlerts, with the rolling rain totals. ok is false when there is none.
+func (r relaySource) Latest(ctx context.Context, now time.Time) (relay.Observation, bool, error) {
 	a := r.a
+	cfg := a.deps.Config.Get()
 	to := aggregate.Align(now.UTC().Add(-relaySettle), uplink.BucketWidth)
-	rolls, err := a.store.Rollups(ctx, key, to.Add(-uplink.BucketWidth), to)
-	if err != nil || len(rolls) == 0 {
+	// Sources are decided over the whole day, so that a sensor missing one
+	// bucket does not hand its reading to another.
+	day, err := uplink.Combined(ctx, a.store, cfg, to.Add(-24*time.Hour), to)
+	if err != nil || len(day) == 0 {
 		return relay.Observation{}, false, err
 	}
-	ann := a.deps.Config.Get().Stations[key]
+	rec := day[len(day)-1]
+	if rec.Start.Before(to.Add(-relayLookback)) {
+		return relay.Observation{}, false, nil
+	}
 	obs := relay.Observation{
-		Start: rolls[0].Start, IntervalS: int(uplink.BucketWidth / time.Second),
-		Station: uplink.StationFromRollup(&rolls[0], ann),
-	}
-	day, err := a.store.Rollups(ctx, key, to.Add(-24*time.Hour), to)
-	if err != nil {
-		return relay.Observation{}, false, err
+		Start: rec.Start, IntervalS: int(uplink.BucketWidth / time.Second),
+		Station: contract.Station{Key: "gateway", N: rec.N, F: rec.F, Meta: rec.Meta},
 	}
 	y, m, d := now.In(time.Local).Date()
 	midnight := time.Date(y, m, d, 0, 0, 0, 0, time.Local)
 	var tot relay.RainTotals
 	seen := false
 	for i := range day {
-		agg, ok := day[i].Fields["rain_mm"]
-		if !ok {
+		rain := day[i].F.RainMM
+		if rain == nil {
 			continue
 		}
 		seen = true
-		tot.Last24hMM += agg.Sum
+		tot.Last24hMM += rain.Sum
 		if !day[i].Start.Before(to.Add(-time.Hour)) {
-			tot.Last1hMM += agg.Sum
+			tot.Last1hMM += rain.Sum
 		}
 		if !day[i].Start.Before(midnight) {
-			tot.SinceMidnightMM += agg.Sum
+			tot.SinceMidnightMM += rain.Sum
 		}
 	}
 	if seen {

@@ -19,7 +19,7 @@ func (s *Server) handleRelay(w http.ResponseWriter, r *http.Request) {
 func relayView(cfg cwop.Config, status cwop.Status) map[string]any {
 	return map[string]any{
 		"config": map[string]any{
-			"owner": cfg.Owner, "station": cfg.Station, "id": cfg.ID,
+			"owner": cfg.Owner, "id": cfg.ID,
 			"server": cfg.Server, "position_opt_in": cfg.PositionOptIn,
 			"lat": cfg.Lat, "lon": cfg.Lon,
 		},
