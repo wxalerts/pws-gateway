@@ -48,6 +48,8 @@ type Options struct {
 	Stations StationSource
 	Status   StatusSource
 	Readings ReadingsSource
+	// History reads stored rollups. nil means no history.
+	History HistorySource
 	// Claim links the gateway to a WxAlerts account. nil means unavailable.
 	Claim ClaimSource
 	// Boot is the commit-confirm machine for boot configuration changes
@@ -173,6 +175,7 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/network/wifi", s.authed(s.handleNetworkWifi))
 	m.HandleFunc("GET /api/logs", s.authed(s.handleLogs))
 	m.HandleFunc("GET /api/readings", s.authed(s.handleReadings))
+	m.HandleFunc("GET /api/history", s.authed(s.handleHistory))
 	m.HandleFunc("GET /api/version", s.authed(s.handleVersion))
 	m.HandleFunc("/api/", s.handleAPINotFound)
 

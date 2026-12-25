@@ -51,7 +51,7 @@ function buildOptions(series: ChartSeries[], width: number, height: number): uPl
       grid: { stroke: grid, width: 1 },
       ticks: { stroke: grid, width: 1 },
       font: '12px system-ui, sans-serif',
-      size: 56,
+      size: 68,
       values: (_u, vals) => vals.map((v) => `${formatTick(v)}${leftUnit ? ` ${leftUnit}` : ''}`),
     },
   ];
@@ -63,7 +63,7 @@ function buildOptions(series: ChartSeries[], width: number, height: number): uPl
       grid: { show: false },
       ticks: { stroke: grid, width: 1 },
       font: '12px system-ui, sans-serif',
-      size: 56,
+      size: 68,
       values: (_u, vals) => vals.map((v) => `${formatTick(v)}${rightUnit ? ` ${rightUnit}` : ''}`),
     });
   }
