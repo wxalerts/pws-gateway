@@ -1,0 +1,254 @@
+[
+ {
+  "id": 715,
+  "name": "ai-assisted",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "c5def5",
+  "description": "Contribution written with an AI assistant; welcome, review carefully",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/715"
+ },
+ {
+  "id": 716,
+  "name": "area: ci",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "Workflows, release signing, images",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/716"
+ },
+ {
+  "id": 717,
+  "name": "area: collector",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "rtl_433 supervisor, decoding, mapping, discovery",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/717"
+ },
+ {
+  "id": 718,
+  "name": "area: contract",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "MQTT contract and JSON Schemas shared with the server",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/718"
+ },
+ {
+  "id": 719,
+  "name": "area: docs",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "Specification, ADRs, guides",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/719"
+ },
+ {
+  "id": 720,
+  "name": "area: hardware",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "Dongles, hubs, modems, sensors, compatibility",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/720"
+ },
+ {
+  "id": 721,
+  "name": "area: platform",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "Board adapter, Pi health, USB, time sync",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/721"
+ },
+ {
+  "id": 722,
+  "name": "area: server",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "5319e7",
+  "description": "Needs a change in the private WxAlerts repos",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/722"
+ },
+ {
+  "id": 723,
+  "name": "area: store",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "SQLite, rollups, outbox, SD wear",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/723"
+ },
+ {
+  "id": 724,
+  "name": "area: updater",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "Signed manifest, A/B boot, rollback",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/724"
+ },
+ {
+  "id": 725,
+  "name": "area: uplink",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "MQTT client, outbox replay, contract payloads",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/725"
+ },
+ {
+  "id": 726,
+  "name": "area: web-ui",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "1d76db",
+  "description": "Local web UI (React) and its API",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/726"
+ },
+ {
+  "id": 727,
+  "name": "bug",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "d73a4a",
+  "description": "Something isn't working",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/727"
+ },
+ {
+  "id": 728,
+  "name": "decoder mapping",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "0e8a16",
+  "description": "Map an rtl_433 model to canonical fields",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/728"
+ },
+ {
+  "id": 729,
+  "name": "dependencies",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "0366d6",
+  "description": "Pull requests that update a dependency file",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/729"
+ },
+ {
+  "id": 730,
+  "name": "enhancement",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "a2eeef",
+  "description": "New feature or request",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/730"
+ },
+ {
+  "id": 731,
+  "name": "go",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "16e2e2",
+  "description": "Pull requests that update go code",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/731"
+ },
+ {
+  "id": 732,
+  "name": "good first issue",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "7057ff",
+  "description": "Small, well-scoped, no hardware needed",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/732"
+ },
+ {
+  "id": 733,
+  "name": "hardware report",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "0e8a16",
+  "description": "Compatibility report from a user",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/733"
+ },
+ {
+  "id": 734,
+  "name": "help wanted",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "008672",
+  "description": "Maintainers would welcome a contribution here",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/734"
+ },
+ {
+  "id": 735,
+  "name": "invalid",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "e4e669",
+  "description": "This doesn't seem right",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/735"
+ },
+ {
+  "id": 736,
+  "name": "javascript",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "168700",
+  "description": "Pull requests that update javascript code",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/736"
+ },
+ {
+  "id": 737,
+  "name": "needs hardware",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "d93f0b",
+  "description": "Cannot be finished without a Pi or an SDR",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/737"
+ },
+ {
+  "id": 738,
+  "name": "question",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "d876e3",
+  "description": "Further information is requested",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/738"
+ },
+ {
+  "id": 739,
+  "name": "security",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "b60205",
+  "description": "Signing, auth, key handling",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/739"
+ },
+ {
+  "id": 740,
+  "name": "spec question",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "fbca04",
+  "description": "The spec is unclear or contradicts the code",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/740"
+ },
+ {
+  "id": 741,
+  "name": "v2",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "bfdadc",
+  "description": "Deferred past the first release",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/741"
+ },
+ {
+  "id": 742,
+  "name": "wontfix",
+  "exclusive": false,
+  "is_archived": false,
+  "color": "ffffff",
+  "description": "This will not be worked on",
+  "url": "https://git.thechance.family/api/v1/repos/WxAlerts/pws-gateway/labels/742"
+ }
+]
