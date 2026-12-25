@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/wxalerts/pws-gateway/internal/config"
 	"github.com/wxalerts/pws-gateway/internal/model"
 	"github.com/wxalerts/pws-gateway/internal/platform/mock"
 )
@@ -22,6 +23,12 @@ func TestRelaySourceAndPasscodeFile(t *testing.T) {
 	ctx := context.Background()
 	key := "Acurite-5n1:1234:A"
 	start := time.Date(2026, 11, 16, 14, 0, 0, 0, time.UTC)
+	if _, err := cs.Update(func(c *config.Config) error {
+		c.Stations = map[string]config.Station{key: {Selected: true}}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
 	err = a.store.WriteRollups(ctx, []model.Bucket{{Start: start, StationKey: key, N: 7, Fields: map[string]model.Aggregate{
 		"temp_c":  {Kind: model.KindGauge, N: 7, Avg: 18.2, Min: 17.9, Max: 18.6},
 		"rain_mm": {Kind: model.KindCounter, N: 7, Sum: 1.016},
@@ -29,15 +36,15 @@ func TestRelaySourceAndPasscodeFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	obs, ok, err := relaySource{a: a}.Latest(ctx, key, now)
+	obs, ok, err := relaySource{a: a}.Latest(ctx, now)
 	if err != nil || !ok {
 		t.Fatalf("latest: %v %v", ok, err)
 	}
 	if !obs.Start.Equal(start) || obs.IntervalS != 300 || obs.Station.N != 7 || obs.Rain == nil || obs.Rain.Last24hMM != 1.016 || obs.Rain.Last1hMM != 1.016 {
 		t.Fatalf("obs %+v rain %+v", obs, obs.Rain)
 	}
-	if _, ok, _ := (relaySource{a: a}).Latest(ctx, "Nope:1:1", now); ok {
-		t.Error("unknown station must have no data")
+	if _, ok, _ := (relaySource{a: a}).Latest(ctx, now.Add(48*time.Hour)); ok {
+		t.Error("an old record must not be relayed")
 	}
 
 	r := a.Relay()

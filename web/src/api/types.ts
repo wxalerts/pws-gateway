@@ -252,7 +252,6 @@ export type RelayState =
 
 export interface CwopConfig {
   owner: RelayOwner;
-  station: string;
   id: string;
   server: string;
   position_opt_in: boolean;

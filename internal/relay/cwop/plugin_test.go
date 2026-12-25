@@ -152,7 +152,7 @@ type fixedSource struct {
 	ok  bool
 }
 
-func (f fixedSource) Latest(context.Context, string, time.Time) (relay.Observation, bool, error) {
+func (f fixedSource) Latest(context.Context, time.Time) (relay.Observation, bool, error) {
 	return f.obs, f.ok, nil
 }
 

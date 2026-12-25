@@ -6,7 +6,6 @@ import {
   type RelayKind,
   type RelayState,
   type RelayStatus,
-  type Station,
 } from '../api';
 import { Alert } from '../components/Alert';
 import { Badge } from '../components/Badge';
@@ -59,7 +58,6 @@ const WORDING = {
 interface RelayFormProps {
   kind?: RelayKind;
   config: CwopConfig;
-  stations: Pick<Station, 'key' | 'name'>[];
   needsPasscode: boolean;
   passcodeSet: boolean;
   onSave: (config: CwopConfig, passcode: string) => Promise<void>;
@@ -69,7 +67,6 @@ interface RelayFormProps {
 export function RelayForm({
   kind = 'cwop',
   config,
-  stations,
   needsPasscode,
   passcodeSet,
   onSave,
@@ -77,7 +74,6 @@ export function RelayForm({
   const [owner, setOwner] = useState<'device' | 'off'>(
     config.owner === 'device' ? 'device' : 'off',
   );
-  const [station, setStation] = useState(config.station);
   const [id, setId] = useState(config.id);
   const [optIn, setOptIn] = useState(config.position_opt_in);
   const [lat, setLat] = useState<number | null>(config.lat || null);
@@ -100,7 +96,6 @@ export function RelayForm({
       await onSave(
         {
           owner: owner === 'device' ? 'device' : config.owner === 'server' ? 'server' : '',
-          station,
           id: idUpper,
           server: config.server,
           position_opt_in: optIn,
@@ -130,24 +125,12 @@ export function RelayForm({
         ]}
         hint={
           kind === 'cwop'
-            ? 'A station is sent from one place only. If WxAlerts relays this station for you, leave this off.'
+            ? 'Your weather should be sent from one place only. If WxAlerts relays it for you, leave this off.'
             : 'Use a callsign or SSID that nothing else is sending from.'
         }
       />
       {owner === 'device' && (
         <>
-          <SelectField<string>
-            label="Station"
-            value={station}
-            onChange={setStation}
-            options={[
-              { value: '', label: 'Choose a station' },
-              ...stations.map((s) => ({
-                value: s.key,
-                label: s.name ? `${s.name} (${s.key})` : s.key,
-              })),
-            ]}
-          />
           <TextField
             label={words.idLabel}
             value={id}
@@ -277,7 +260,6 @@ export function RelayDelivery({ data, id = 'delivery' }: DeliveryProps) {
 
 export function RelayPage() {
   const poll = usePoll((s) => api.relay.get({ signal: s }), 5000);
-  const stations = usePoll((s) => api.stations.list({ signal: s }), 30000);
 
   useEffect(() => {
     document.title = 'CWOP and APRS | PWS Gateway';
@@ -290,10 +272,10 @@ export function RelayPage() {
       </div>
       <div className="stack">
         <p className="muted">
-          Send your weather to the Citizen Weather Observer Program, to APRS under your own
-          callsign, or both. Credentials stay on this Pi and work without a WxAlerts account.
-          Pressure is reduced to sea level and wind to 10 m before sending. Nothing is sent while
-          the clock is unsynced.
+          Send your weather, using the reading sources chosen on the Stations page, to the Citizen
+          Weather Observer Program, to APRS under your own callsign, or both. Credentials stay on
+          this Pi and work without a WxAlerts account. Pressure is reduced to sea level and wind to
+          10 m before sending. Nothing is sent while the clock is unsynced.
         </p>
         {poll.error && !poll.data && <Alert tone="bad">{errorMessage(poll.error)}</Alert>}
         {poll.data &&
@@ -306,7 +288,6 @@ export function RelayPage() {
                     key={JSON.stringify(d.config)}
                     kind={kind}
                     config={d.config}
-                    stations={stations.data ?? []}
                     needsPasscode={d.needs_passcode}
                     passcodeSet={d.status.passcode_set}
                     onSave={async (cfg, passcode) => {

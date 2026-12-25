@@ -21,10 +21,10 @@ const (
 	firstBackoff    = time.Minute
 )
 
-// Source supplies the newest closed observation of a station and the rolling
-// rain totals. The app adapts the rollup store to it.
+// Source supplies the newest closed combined observation and the rolling rain
+// totals. The app adapts the rollup store to it.
 type Source interface {
-	Latest(ctx context.Context, stationKey string, now time.Time) (relay.Observation, bool, error)
+	Latest(ctx context.Context, now time.Time) (relay.Observation, bool, error)
 }
 
 // RunnerOptions are the collaborators of a Runner.
@@ -130,7 +130,7 @@ func (r *Runner) Step(ctx context.Context) {
 		r.track.Fail(now, relay.CodeTimeUnsynced, "the clock is not synced, nothing is sent", false)
 		return
 	}
-	obs, ok, err := r.o.Source.Latest(ctx, cfg.Station, now)
+	obs, ok, err := r.o.Source.Latest(ctx, now)
 	if err != nil {
 		r.track.Fail(now, relay.CodeNoData, p.red.Redact(err.Error()), false)
 		return
@@ -164,7 +164,6 @@ func (r *Runner) Step(ctx context.Context) {
 // the passcode.
 type Status struct {
 	Owner         string          `json:"owner"`
-	Station       string          `json:"station"`
 	ID            string          `json:"id"`
 	Active        bool            `json:"active"`
 	PositionOptIn bool            `json:"position_opt_in"`
@@ -181,7 +180,7 @@ func (r *Runner) Status(hasPasscode bool) Status {
 	cfg := r.o.Config()
 	h := r.track.Health()
 	st := Status{
-		Owner: cfg.Owner, Station: cfg.Station, ID: cfg.ID, Active: cfg.Active(),
+		Owner: cfg.Owner, ID: cfg.ID, Active: cfg.Active(),
 		PositionOptIn: cfg.PositionOptIn, PasscodeSet: hasPasscode,
 		Problems: r.o.Problems(cfg), Health: h,
 	}
