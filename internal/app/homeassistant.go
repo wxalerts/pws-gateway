@@ -37,8 +37,10 @@ func (a *App) setupHomeAssistant() {
 func (a *App) haStations() []homeassistant.Station {
 	now := a.now()
 	var out []homeassistant.Station
-	for _, st := range a.pipeline.Stations(now) {
-		ok, fields := a.selection(st)
+	stations := a.pipeline.Stations(now)
+	for i := range stations {
+		st := &stations[i]
+		ok, fields := a.selection(*st)
 		if !ok {
 			continue
 		}
@@ -46,9 +48,10 @@ func (a *App) haStations() []homeassistant.Station {
 			Key: st.Key, Name: a.deps.Config.Get().Stations[st.Key].Name, Model: st.Model,
 			Fields: fields, Values: map[string]float64{},
 		}
-		for _, r := range a.pipeline.Readings(st.Key, now.Add(-haFresh)) {
+		readings := a.pipeline.Readings(st.Key, now.Add(-haFresh))
+		for j := range readings {
 			for _, f := range fields {
-				if v, ok := r.Fields[f]; ok {
+				if v, ok := readings[j].Fields[f]; ok {
 					s.Values[f] = v
 				}
 			}
