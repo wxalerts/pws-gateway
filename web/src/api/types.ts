@@ -227,6 +227,12 @@ export interface Reading {
   f: Record<string, number>;
 }
 
+export interface History {
+  step_s: number;
+  /** Counter fields (rain) carry the amount counted during the step. */
+  readings: Reading[];
+}
+
 export interface Version {
   version: string;
   commit: string;

@@ -8,6 +8,7 @@ import type {
   Credentials,
   CwopConfig,
   Health,
+  History,
   I2cEnableResult,
   I2cStatus,
   ModemStatus,
@@ -111,6 +112,11 @@ export const api = {
   readings: (station: string, since: Date, opts?: RequestOptions) =>
     http.get<Reading[]>(
       `/api/readings?station=${encodeURIComponent(station)}&since=${encodeURIComponent(since.toISOString())}`,
+      opts,
+    ),
+  history: (station: string, since: Date, opts?: RequestOptions) =>
+    http.get<History>(
+      `/api/history?station=${encodeURIComponent(station)}&since=${encodeURIComponent(since.toISOString())}`,
       opts,
     ),
   version: (opts?: RequestOptions) => http.get<Version>('/api/version', opts),

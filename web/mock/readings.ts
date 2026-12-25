@@ -90,3 +90,15 @@ function round(n: number, digits: number): number {
 function clamp(n: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, n));
 }
+
+export function historySince(station: MockStation, sinceMs: number, nowMs: number) {
+  const step = Math.max(Math.ceil((nowMs - sinceMs) / 150_000_000), 1) * 300_000;
+  const readings: Reading[] = [];
+  for (let t = Math.ceil(sinceMs / step) * step; t <= nowMs; t += step) {
+    const r = readingAt(station, t);
+    // History carries rain per step, not the running total.
+    if ('rain_mm' in r.f) r.f.rain_mm = hash(t / step) > 0.96 ? 0.25 : 0;
+    readings.push({ ...r, ts: new Date(t).toISOString() });
+  }
+  return { step_s: step / 1000, readings };
+}

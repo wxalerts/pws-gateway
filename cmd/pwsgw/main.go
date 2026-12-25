@@ -232,7 +232,7 @@ func runCmd(args []string) error {
 	srv, err := web.New(web.Options{
 		Platform: plat, Config: cfgStore, Auth: authStore, Sessions: sessions,
 		Auditor: auth.Auditor{Logger: logger}, Logs: ring, Dist: dist,
-		Stations: rt.Stations(), Readings: rt.Readings(), Status: rt.Status(), Claim: rt.Claim(), Relay: rt.Relay(), Boot: rt.Boot(),
+		Stations: rt.Stations(), Readings: rt.Readings(), History: rt.History(), Status: rt.Status(), Claim: rt.Claim(), Relay: rt.Relay(), Boot: rt.Boot(),
 		Network: rt.Network(), Updates: rt.Updates(), Logger: logger,
 		Version: version.Version, Commit: version.Commit, BuildDate: version.BuildDate,
 	})
