@@ -89,8 +89,8 @@ func (r *Reader) Read(ctx context.Context) (*Info, error) {
 		}
 	}
 	gp, _ := r.Bus.Props(ctx, p, iface3gpp) //nolint:errcheck // a modem without 3GPP data still reports its state
-	info.Carrier = str(gp["OperatorName"])
 	info.MCCMNC = digits(str(gp["OperatorCode"]))
+	info.Carrier = carrierName(info.MCCMNC, str(gp["OperatorName"]))
 	info.Reg = regName(u32(gp["RegistrationState"]))
 
 	info.RSSIdBm = r.rssi(ctx, p, info.Tech)
