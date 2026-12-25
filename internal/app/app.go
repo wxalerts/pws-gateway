@@ -200,6 +200,9 @@ func (a *App) Stations() web.StationSource { return stationSource{p: a.pipeline,
 // Readings returns the web.ReadingsSource backed by the pipeline.
 func (a *App) Readings() web.ReadingsSource { return readingsSource{p: a.pipeline} }
 
+// History serves the stored rollups to the web UI.
+func (a *App) History() web.HistorySource { return historySource{store: a.store} }
+
 // Status returns the web.StatusSource backed by the pipeline and supervisors.
 func (a *App) Status() web.StatusSource {
 	return statusSource{NopStatus: web.NopStatus{Version: version.Version}, app: a}

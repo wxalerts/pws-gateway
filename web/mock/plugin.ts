@@ -18,7 +18,7 @@ import {
   type MockState,
 } from './state';
 import { m7Route } from './m7';
-import { readingsSince } from './readings';
+import { historySince, readingsSince } from './readings';
 
 const COOKIE = 'pwsgw_session';
 const CSRF_HEADER = 'x-requested-with';
@@ -354,6 +354,15 @@ async function route(
     const since = sinceRaw ? Date.parse(sinceRaw) : now - 3_600_000;
     if (Number.isNaN(since)) return fail(res, 400, 'bad_request', 'since must be RFC 3339');
     return send(res, 200, readingsSince(s, since, now));
+  }
+
+  if (path === '/api/history' && method === 'GET') {
+    const key = url.searchParams.get('station') ?? '';
+    const s = state.stations.find((x) => x.key === key);
+    if (!s) return fail(res, 404, 'not_found', `No station with key ${key}`);
+    const since = Date.parse(url.searchParams.get('since') ?? '');
+    if (Number.isNaN(since)) return fail(res, 400, 'bad_request', 'since must be RFC 3339');
+    return send(res, 200, historySince(s, since, now));
   }
 
   const m7 = m7Route(path, method, body, now);
