@@ -29,8 +29,9 @@ type Config struct {
 	// Owner is "device", "server" or "" (nobody). The Pi relays only for
 	// "device".
 	Owner string `json:"owner"`
-	// Station is the discovery key of the station to relay.
-	Station string `json:"station"`
+	// Station is unused since the relays send the combined record. It stays
+	// so that older config files still load.
+	Station string `json:"station,omitempty"`
 	// ID is the CWOP identifier, a CWxxxx style ID or a ham callsign.
 	ID string `json:"id"`
 	// CredentialFile holds the passcode of a ham callsign. Empty for CWxxxx.
@@ -69,7 +70,7 @@ func ClassifyID(id string) IDKind {
 
 // Active reports whether this Pi should relay: owner device and a station.
 func (c Config) Active() bool {
-	return relay.Owner(c.Owner).PiSends() && c.Station != ""
+	return relay.Owner(c.Owner).PiSends()
 }
 
 // Problems lists every validation finding. A disabled config (owner not
@@ -84,9 +85,6 @@ func (c Config) Problems() []relay.Problem {
 	}
 	if c.Owner != string(relay.OwnerDevice) {
 		return out
-	}
-	if c.Station == "" {
-		add(relay.CodeNotConfigured, "choose the station to relay")
 	}
 	kind := ClassifyID(c.ID)
 	switch kind {

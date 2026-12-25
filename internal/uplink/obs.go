@@ -14,6 +14,7 @@ import (
 	"github.com/wxalerts/pws-gateway/internal/config"
 	"github.com/wxalerts/pws-gateway/internal/contract"
 	"github.com/wxalerts/pws-gateway/internal/model"
+	"github.com/wxalerts/pws-gateway/internal/store"
 )
 
 // obsCycle builds the obs messages for every closed bucket that has not been
@@ -97,9 +98,23 @@ func selectedKeys(cfg config.Config) []string {
 // loadBuckets reads the rollups of the selected stations in [from, to) and
 // groups them by bucket start, oldest first.
 func (u *Uplink) loadBuckets(ctx context.Context, cfg config.Config, keys []string, from, to time.Time) ([]contract.Bucket, error) {
+	return loadBuckets(ctx, u.opts.Store, u.opts.Collector, cfg, keys, from, to)
+}
+
+// Combined returns the gateway's combined records for the buckets in
+// [from, to), oldest first: the same values the uplink sends.
+func Combined(ctx context.Context, db *store.Store, cfg config.Config, from, to time.Time) ([]contract.Record, error) {
+	buckets, err := loadBuckets(ctx, db, nil, cfg, selectedKeys(cfg), from, to)
+	if err != nil {
+		return nil, err
+	}
+	return combineBuckets(cfg, buckets, to, false, true), nil
+}
+
+func loadBuckets(ctx context.Context, db *store.Store, collector Collector, cfg config.Config, keys []string, from, to time.Time) ([]contract.Bucket, error) {
 	byStart := map[time.Time][]contract.Station{}
 	for _, key := range keys {
-		rolls, err := u.opts.Store.Rollups(ctx, key, from, to)
+		rolls, err := db.Rollups(ctx, key, from, to)
 		if err != nil {
 			return nil, err
 		}
@@ -107,8 +122,8 @@ func (u *Uplink) loadBuckets(ctx context.Context, cfg config.Config, keys []stri
 			continue
 		}
 		var recent []model.Reading
-		if u.opts.Collector != nil {
-			recent = u.opts.Collector.Readings(key, rolls[0].Start)
+		if collector != nil {
+			recent = collector.Readings(key, rolls[0].Start)
 		}
 		for i := range rolls {
 			st, ok := stationFromBucket(&rolls[i], cfg.Stations[key], recent)

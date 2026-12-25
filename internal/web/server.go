@@ -48,11 +48,15 @@ type Options struct {
 	Stations StationSource
 	Status   StatusSource
 	Readings ReadingsSource
+	// History reads stored rollups. nil means no history.
+	History HistorySource
 	// Claim links the gateway to a WxAlerts account. nil means unavailable.
 	Claim ClaimSource
 	// Boot is the commit-confirm machine for boot configuration changes
 	// (enabling I2C). nil makes those endpoints answer 503.
 	Boot BootChange
+	// HomeAssistant is the local publisher. nil means unavailable.
+	HomeAssistant HomeAssistantSource
 	// Relay reports the device-owned relays. nil means none.
 	Relay RelaySource
 	// Network drives the network page with commit-confirm. nil means the
@@ -101,6 +105,9 @@ func New(opts Options) (*Server, error) {
 	}
 	if opts.Readings == nil {
 		opts.Readings = NopReadings{}
+	}
+	if opts.HomeAssistant == nil {
+		opts.HomeAssistant = nopHomeAssistant{}
 	}
 	if opts.Relay == nil {
 		opts.Relay = NopRelay{}
@@ -158,6 +165,8 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/relay", s.authed(s.handleRelay))
 	m.HandleFunc("PUT /api/relay/cwop/passcode", s.authed(s.handleCWOPPasscodePut))
 	m.HandleFunc("DELETE /api/relay/cwop/passcode", s.authed(s.handleCWOPPasscodeDelete))
+	m.HandleFunc("PUT /api/relay/aprs/passcode", s.authed(s.handleAPRSPasscodePut))
+	m.HandleFunc("DELETE /api/relay/aprs/passcode", s.authed(s.handleAPRSPasscodeDelete))
 	m.HandleFunc("GET /api/claim", s.authed(s.handleClaim))
 	m.HandleFunc("POST /api/claim/start", s.authed(s.handleClaimStart))
 	m.HandleFunc("POST /api/claim/cancel", s.authed(s.handleClaimCancel))
@@ -173,6 +182,10 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/network/wifi", s.authed(s.handleNetworkWifi))
 	m.HandleFunc("GET /api/logs", s.authed(s.handleLogs))
 	m.HandleFunc("GET /api/readings", s.authed(s.handleReadings))
+	m.HandleFunc("GET /api/history", s.authed(s.handleHistory))
+	m.HandleFunc("GET /api/homeassistant", s.authed(s.handleHomeAssistant))
+	m.HandleFunc("PUT /api/homeassistant/password", s.authed(s.handleHomeAssistantPasswordPut))
+	m.HandleFunc("DELETE /api/homeassistant/password", s.authed(s.handleHomeAssistantPasswordDelete))
 	m.HandleFunc("GET /api/version", s.authed(s.handleVersion))
 	m.HandleFunc("/api/", s.handleAPINotFound)
 

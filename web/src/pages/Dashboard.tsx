@@ -5,6 +5,7 @@ import { Alert } from '../components/Alert';
 import { Badge } from '../components/Badge';
 import { Card } from '../components/Card';
 import { Stat, StatGrid, type Tone } from '../components/Stat';
+import { Weather } from '../components/Weather';
 import { formatDuration, formatMb, formatPercent, formatRelative } from '../lib/format';
 import { formatValue } from '../lib/units';
 import { useUnits } from '../lib/UnitsContext';
@@ -121,6 +122,7 @@ export function DashboardPage() {
           </Alert>
         )}
         {h && <PowerWarnings health={h} />}
+        <Weather />
 
         <div className="grid">
           <Card title="Pi health" id="health">

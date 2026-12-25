@@ -17,6 +17,13 @@ Background: [Relay plugin topology](../spec/relay-plugin-topology.md),
 Every relayed station has one relay owner per destination: `device`, `server`
 or none.
 
+On the Pi (`device`) the relay sends the gateway's combined record (see below),
+so its setting is one per destination, not per station, and the rules here and
+under Delivery read "station" as "the gateway". The server relay still works
+per station from its registry, so an owner must not enable both for the same
+weather station. A record with no weather fields is not sent. Rain totals end
+at the record sent and are omitted when it carries no rain reading.
+
 | Owner | Pi sends to CWOP | Server sends to CWOP |
 | --- | --- | --- |
 | `device` | yes | no |
@@ -59,6 +66,10 @@ them: `no_data`, `no_position`, `bad_id`, `time_unsynced`, `connect`, `login`,
 `send`.
 
 ## Inputs to `map` for CWOP
+
+The Pi relays the gateway's combined record (issue 42): each kind of reading
+from the station chosen in `composite`, as uploaded to WxAlerts. "Selected
+station" below means that record on the Pi.
 
 From the `obs` bucket (see the contract): `start`, `interval_s`, and for the
 selected station `n`, `meta.alt_m`, `meta.wind_height_m` and `f`. Plus:

@@ -227,6 +227,12 @@ export interface Reading {
   f: Record<string, number>;
 }
 
+export interface History {
+  step_s: number;
+  /** Counter fields (rain) carry the amount counted during the step. */
+  readings: Reading[];
+}
+
 export interface Version {
   version: string;
   commit: string;
@@ -252,7 +258,6 @@ export type RelayState =
 
 export interface CwopConfig {
   owner: RelayOwner;
-  station: string;
   id: string;
   server: string;
   position_opt_in: boolean;
@@ -260,18 +265,32 @@ export interface CwopConfig {
   lon: number;
 }
 
-export interface RelayStatus {
-  cwop: {
-    config: CwopConfig;
-    needs_passcode: boolean;
-    status: {
-      state: RelayState;
-      problems: RelayProblem[];
-      passcode_set: boolean;
-      health: RelayHealth;
-      next_attempt: string | null;
-    };
+export interface RelayView {
+  config: CwopConfig;
+  needs_passcode: boolean;
+  status: {
+    state: RelayState;
+    problems: RelayProblem[];
+    passcode_set: boolean;
+    health: RelayHealth;
+    next_attempt: string | null;
   };
+}
+
+export type RelayKind = 'cwop' | 'aprs';
+
+export type RelayStatus = Record<RelayKind, RelayView>;
+export interface HomeAssistantSettings {
+  enabled: boolean;
+  broker_url: string;
+  username: string;
+}
+
+export interface HomeAssistantStatus {
+  state: 'off' | 'connecting' | 'connected' | 'error';
+  error: string;
+  sensors: number;
+  password_set: boolean;
 }
 
 export interface ModemInfo {

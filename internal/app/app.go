@@ -23,6 +23,7 @@ import (
 	"github.com/wxalerts/pws-gateway/internal/collector/mapping"
 	"github.com/wxalerts/pws-gateway/internal/collector/rtl433"
 	"github.com/wxalerts/pws-gateway/internal/config"
+	"github.com/wxalerts/pws-gateway/internal/homeassistant"
 	"github.com/wxalerts/pws-gateway/internal/model"
 	"github.com/wxalerts/pws-gateway/internal/netcfg"
 	"github.com/wxalerts/pws-gateway/internal/platform"
@@ -116,6 +117,10 @@ type App struct {
 	netcfg  *netcfg.Manager
 	// cwop is the device-owned CWOP relay.
 	cwop *cwop.Runner
+	// aprs is the APRS-IS relay under the owner's callsign.
+	aprs *cwop.Runner
+	// ha publishes to the owner's Home Assistant broker.
+	ha *homeassistant.Publisher
 }
 
 type radioRun struct {
@@ -164,6 +169,7 @@ func New(deps Deps) (*App, error) {
 	})
 	a.setupUplink()
 	a.setupRelay()
+	a.setupHomeAssistant()
 	if err := a.setupHardware(); err != nil {
 		_ = st.Close()
 		return nil, err
@@ -199,6 +205,9 @@ func (a *App) Stations() web.StationSource { return stationSource{p: a.pipeline,
 
 // Readings returns the web.ReadingsSource backed by the pipeline.
 func (a *App) Readings() web.ReadingsSource { return readingsSource{p: a.pipeline} }
+
+// History serves the stored rollups to the web UI.
+func (a *App) History() web.HistorySource { return historySource{store: a.store} }
 
 // Status returns the web.StatusSource backed by the pipeline and supervisors.
 func (a *App) Status() web.StatusSource {
@@ -288,6 +297,8 @@ func (a *App) Run(ctx context.Context) error {
 	wg.Go(func() { a.claim.Run(ctx) })
 	wg.Go(func() { a.runHardware(ctx) })
 	wg.Go(func() { a.cwop.Run(ctx) })
+	wg.Go(func() { a.aprs.Run(ctx) })
+	wg.Go(func() { a.ha.Run(ctx) })
 	a.runM6(ctx, wg.Go)
 	wg.Go(func() {
 		if err := a.pipeline.Run(ctx, src); err != nil && ctx.Err() == nil {

@@ -21,18 +21,20 @@ const (
 	firstBackoff    = time.Minute
 )
 
-// Source supplies the newest closed observation of a station and the rolling
-// rain totals. The app adapts the rollup store to it.
+// Source supplies the newest closed combined observation and the rolling rain
+// totals. The app adapts the rollup store to it.
 type Source interface {
-	Latest(ctx context.Context, stationKey string, now time.Time) (relay.Observation, bool, error)
+	Latest(ctx context.Context, now time.Time) (relay.Observation, bool, error)
 }
 
 // RunnerOptions are the collaborators of a Runner.
 type RunnerOptions struct {
-	// Config returns the live relay.cwop section.
+	// Config returns the live relay.cwop or relay.aprs section.
 	Config func() Config
-	Source Source
-	Sender Sender
+	// Problems validates it. nil means Config.Problems.
+	Problems func(Config) []relay.Problem
+	Source   Source
+	Sender   Sender
 	// LoadPasscode returns the passcode for cfg, or "" for none. A missing
 	// file is not an error.
 	LoadPasscode func(Config) (string, error)
@@ -58,6 +60,9 @@ type Runner struct {
 
 // NewRunner builds a runner.
 func NewRunner(o RunnerOptions) *Runner {
+	if o.Problems == nil {
+		o.Problems = Config.Problems
+	}
 	if o.Now == nil {
 		o.Now = time.Now
 	}
@@ -105,7 +110,7 @@ func (r *Runner) plugin(cfg Config) (*Plugin, error) {
 // Step runs one decision. Exported for tests.
 func (r *Runner) Step(ctx context.Context) {
 	cfg := r.o.Config()
-	if !cfg.Active() || len(cfg.Problems()) > 0 {
+	if !cfg.Active() || len(r.o.Problems(cfg)) > 0 {
 		return
 	}
 	now := r.o.Now()
@@ -125,7 +130,7 @@ func (r *Runner) Step(ctx context.Context) {
 		r.track.Fail(now, relay.CodeTimeUnsynced, "the clock is not synced, nothing is sent", false)
 		return
 	}
-	obs, ok, err := r.o.Source.Latest(ctx, cfg.Station, now)
+	obs, ok, err := r.o.Source.Latest(ctx, now)
 	if err != nil {
 		r.track.Fail(now, relay.CodeNoData, p.red.Redact(err.Error()), false)
 		return
@@ -159,7 +164,6 @@ func (r *Runner) Step(ctx context.Context) {
 // the passcode.
 type Status struct {
 	Owner         string          `json:"owner"`
-	Station       string          `json:"station"`
 	ID            string          `json:"id"`
 	Active        bool            `json:"active"`
 	PositionOptIn bool            `json:"position_opt_in"`
@@ -176,9 +180,9 @@ func (r *Runner) Status(hasPasscode bool) Status {
 	cfg := r.o.Config()
 	h := r.track.Health()
 	st := Status{
-		Owner: cfg.Owner, Station: cfg.Station, ID: cfg.ID, Active: cfg.Active(),
+		Owner: cfg.Owner, ID: cfg.ID, Active: cfg.Active(),
 		PositionOptIn: cfg.PositionOptIn, PasscodeSet: hasPasscode,
-		Problems: cfg.Problems(), Health: h,
+		Problems: r.o.Problems(cfg), Health: h,
 	}
 	if st.Problems == nil {
 		st.Problems = []relay.Problem{}

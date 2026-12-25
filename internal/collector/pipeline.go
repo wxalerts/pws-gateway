@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"sort"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/wxalerts/pws-gateway/internal/aggregate"
@@ -171,6 +172,7 @@ type Pipeline struct {
 	cand      map[string][]model.Reading
 	last      map[string]lastSeen
 	recent    map[string][]model.Reading
+	restored  atomic.Bool
 	evq       []Event
 	dirty     bool
 	lastTick  time.Time
@@ -252,41 +254,6 @@ func (p *Pipeline) unlockAndEmit() {
 }
 
 func (p *Pipeline) queue(ev Event) { p.evq = append(p.evq, ev) }
-
-// Run consumes src until it closes or ctx ends, then flushes open buckets
-// and stations to the store. Stations saved by an earlier run are restored
-// first, marked lost until heard.
-func (p *Pipeline) Run(ctx context.Context, src Source) error {
-	if p.cfg.Store != nil {
-		if sts, err := p.cfg.Store.Stations(ctx); err != nil {
-			p.log.Error("restore stations failed", "err", err)
-		} else {
-			p.tracker.Restore(sts)
-		}
-	}
-	var tick <-chan time.Time
-	if p.cfg.TickEvery > 0 {
-		t := time.NewTicker(p.cfg.TickEvery)
-		defer t.Stop()
-		tick = t.C
-	}
-	lines := src.Lines()
-	for {
-		select {
-		case <-ctx.Done():
-			p.Shutdown()
-			return ctx.Err()
-		case line, ok := <-lines:
-			if !ok {
-				p.Shutdown()
-				return nil
-			}
-			p.Ingest(ctx, line)
-		case <-tick:
-			p.Tick(ctx, p.cfg.Now())
-		}
-	}
-}
 
 // Ingest processes one line.
 func (p *Pipeline) Ingest(ctx context.Context, line rtl433.Line) {

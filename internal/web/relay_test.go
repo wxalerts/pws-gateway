@@ -9,6 +9,7 @@ import (
 )
 
 type fakeRelay struct {
+	NopRelay
 	pass    string
 	cleared bool
 }
