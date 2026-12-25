@@ -260,19 +260,21 @@ export interface CwopConfig {
   lon: number;
 }
 
-export interface RelayStatus {
-  cwop: {
-    config: CwopConfig;
-    needs_passcode: boolean;
-    status: {
-      state: RelayState;
-      problems: RelayProblem[];
-      passcode_set: boolean;
-      health: RelayHealth;
-      next_attempt: string | null;
-    };
+export interface RelayView {
+  config: CwopConfig;
+  needs_passcode: boolean;
+  status: {
+    state: RelayState;
+    problems: RelayProblem[];
+    passcode_set: boolean;
+    health: RelayHealth;
+    next_attempt: string | null;
   };
 }
+
+export type RelayKind = 'cwop' | 'aprs';
+
+export type RelayStatus = Record<RelayKind, RelayView>;
 
 export interface ModemInfo {
   model: string;

@@ -171,6 +171,9 @@ type RelaySource interface {
 	CWOP(ctx context.Context) cwop.Status
 	SetCWOPPasscode(pass string) error
 	ClearCWOPPasscode() error
+	APRS(ctx context.Context) cwop.Status
+	SetAPRSPasscode(pass string) error
+	ClearAPRSPasscode() error
 }
 
 // NopRelay is the default RelaySource: nothing is relayed.
@@ -186,3 +189,14 @@ func (NopRelay) SetCWOPPasscode(string) error { return errors.New("relay is not 
 
 // ClearCWOPPasscode implements RelaySource.
 func (NopRelay) ClearCWOPPasscode() error { return nil }
+
+// APRS implements RelaySource.
+func (NopRelay) APRS(context.Context) cwop.Status {
+	return cwop.Status{State: "off", Problems: []relay.Problem{}}
+}
+
+// SetAPRSPasscode implements RelaySource.
+func (NopRelay) SetAPRSPasscode(string) error { return errors.New("relay is not available") }
+
+// ClearAPRSPasscode implements RelaySource.
+func (NopRelay) ClearAPRSPasscode() error { return nil }
