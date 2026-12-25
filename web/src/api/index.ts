@@ -19,6 +19,7 @@ import type {
   WifiNetwork,
   Radio,
   RadioUpdate,
+  RelayKind,
   RelayStatus,
   Reading,
   Session,
@@ -71,11 +72,14 @@ export const api = {
   },
   relay: {
     get: (opts?: RequestOptions) => http.get<RelayStatus>('/api/relay', opts),
-    save: (cwop: CwopConfig) =>
-      http.put<unknown>('/api/config/relay', { cwop: { ...cwop, credential_file: '' } }),
-    setPasscode: (passcode: string) =>
-      http.put<{ passcode_set: boolean }>('/api/relay/cwop/passcode', { passcode }),
-    clearPasscode: () => http.delete<{ passcode_set: boolean }>('/api/relay/cwop/passcode'),
+    save: (kind: RelayKind, config: CwopConfig) =>
+      http.put<unknown>('/api/config/relay', {
+        [kind]: { ...config, credential_file: `${kind}.credential` },
+      }),
+    setPasscode: (kind: RelayKind, passcode: string) =>
+      http.put<{ passcode_set: boolean }>(`/api/relay/${kind}/passcode`, { passcode }),
+    clearPasscode: (kind: RelayKind) =>
+      http.delete<{ passcode_set: boolean }>(`/api/relay/${kind}/passcode`),
   },
   claim: {
     get: (opts?: RequestOptions) => http.get<Claim>('/api/claim', opts),

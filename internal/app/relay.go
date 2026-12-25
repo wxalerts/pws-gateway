@@ -33,6 +33,17 @@ func (a *App) setupRelay() {
 		Now:          a.now,
 		Logger:       a.log,
 	})
+	a.aprs = cwop.NewRunner(cwop.RunnerOptions{
+		Config:       func() cwop.Config { return a.deps.Config.Get().Relay.APRS },
+		Problems:     cwop.Config.APRSProblems,
+		Source:       relaySource{a: a},
+		Sender:       cwop.TCPSender{},
+		LoadPasscode: func(c cwop.Config) (string, error) { return a.readPasscode(aprsConfig(c)) },
+		TimeSynced:   a.timeSynced(),
+		Version:      version.Version,
+		Now:          a.now,
+		Logger:       a.log.With("relay", "aprs"),
+	})
 }
 
 func (a *App) passcodePath(c cwop.Config) string {
@@ -44,6 +55,15 @@ func (a *App) passcodePath(c cwop.Config) string {
 		return name
 	}
 	return filepath.Join(a.deps.DataDir, name)
+}
+
+// aprsConfig is relay.aprs with its own default credential file, so that it
+// never reads or overwrites the CWOP one.
+func aprsConfig(c cwop.Config) cwop.Config {
+	if c.CredentialFile == "" {
+		c.CredentialFile = "aprs.credential"
+	}
+	return c
 }
 
 func (a *App) readPasscode(c cwop.Config) (string, error) {
@@ -102,22 +122,43 @@ func (a *App) Relay() web.RelaySource { return relayAdapter{a: a} }
 type relayAdapter struct{ a *App }
 
 func (r relayAdapter) CWOP(context.Context) cwop.Status {
-	c := r.a.deps.Config.Get().Relay.CWOP
+	return r.status(r.a.cwop, r.a.deps.Config.Get().Relay.CWOP)
+}
+
+func (r relayAdapter) APRS(context.Context) cwop.Status {
+	return r.status(r.a.aprs, aprsConfig(r.a.deps.Config.Get().Relay.APRS))
+}
+
+func (r relayAdapter) status(run *cwop.Runner, c cwop.Config) cwop.Status {
 	pass, err := r.a.readPasscode(c)
-	return r.a.cwop.Status(err == nil && pass != "")
+	return run.Status(err == nil && pass != "")
 }
 
 func (r relayAdapter) SetCWOPPasscode(pass string) error {
+	return r.setPasscode(r.a.deps.Config.Get().Relay.CWOP, pass)
+}
+
+func (r relayAdapter) SetAPRSPasscode(pass string) error {
+	return r.setPasscode(aprsConfig(r.a.deps.Config.Get().Relay.APRS), pass)
+}
+
+func (r relayAdapter) setPasscode(c cwop.Config, pass string) error {
 	pass = strings.TrimSpace(pass)
 	if pass == "" || strings.ContainsAny(pass, "\r\n\x00") || len(pass) > 64 {
 		return errors.New("passcode must be 1 to 64 characters on one line")
 	}
-	c := r.a.deps.Config.Get().Relay.CWOP
 	return atomicfile.WriteFile(r.a.passcodePath(c), []byte(pass+"\n"), 0o600)
 }
 
 func (r relayAdapter) ClearCWOPPasscode() error {
-	c := r.a.deps.Config.Get().Relay.CWOP
+	return r.clearPasscode(r.a.deps.Config.Get().Relay.CWOP)
+}
+
+func (r relayAdapter) ClearAPRSPasscode() error {
+	return r.clearPasscode(aprsConfig(r.a.deps.Config.Get().Relay.APRS))
+}
+
+func (r relayAdapter) clearPasscode(c cwop.Config) error {
 	err := os.Remove(r.a.passcodePath(c))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil

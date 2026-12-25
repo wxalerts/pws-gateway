@@ -116,6 +116,8 @@ type App struct {
 	netcfg  *netcfg.Manager
 	// cwop is the device-owned CWOP relay.
 	cwop *cwop.Runner
+	// aprs is the APRS-IS relay under the owner's callsign.
+	aprs *cwop.Runner
 }
 
 type radioRun struct {
@@ -291,6 +293,7 @@ func (a *App) Run(ctx context.Context) error {
 	wg.Go(func() { a.claim.Run(ctx) })
 	wg.Go(func() { a.runHardware(ctx) })
 	wg.Go(func() { a.cwop.Run(ctx) })
+	wg.Go(func() { a.aprs.Run(ctx) })
 	a.runM6(ctx, wg.Go)
 	wg.Go(func() {
 		if err := a.pipeline.Run(ctx, src); err != nil && ctx.Err() == nil {

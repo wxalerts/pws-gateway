@@ -160,6 +160,8 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/relay", s.authed(s.handleRelay))
 	m.HandleFunc("PUT /api/relay/cwop/passcode", s.authed(s.handleCWOPPasscodePut))
 	m.HandleFunc("DELETE /api/relay/cwop/passcode", s.authed(s.handleCWOPPasscodeDelete))
+	m.HandleFunc("PUT /api/relay/aprs/passcode", s.authed(s.handleAPRSPasscodePut))
+	m.HandleFunc("DELETE /api/relay/aprs/passcode", s.authed(s.handleAPRSPasscodeDelete))
 	m.HandleFunc("GET /api/claim", s.authed(s.handleClaim))
 	m.HandleFunc("POST /api/claim/start", s.authed(s.handleClaimStart))
 	m.HandleFunc("POST /api/claim/cancel", s.authed(s.handleClaimCancel))

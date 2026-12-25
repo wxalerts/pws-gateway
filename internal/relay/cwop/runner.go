@@ -29,10 +29,12 @@ type Source interface {
 
 // RunnerOptions are the collaborators of a Runner.
 type RunnerOptions struct {
-	// Config returns the live relay.cwop section.
+	// Config returns the live relay.cwop or relay.aprs section.
 	Config func() Config
-	Source Source
-	Sender Sender
+	// Problems validates it. nil means Config.Problems.
+	Problems func(Config) []relay.Problem
+	Source   Source
+	Sender   Sender
 	// LoadPasscode returns the passcode for cfg, or "" for none. A missing
 	// file is not an error.
 	LoadPasscode func(Config) (string, error)
@@ -58,6 +60,9 @@ type Runner struct {
 
 // NewRunner builds a runner.
 func NewRunner(o RunnerOptions) *Runner {
+	if o.Problems == nil {
+		o.Problems = Config.Problems
+	}
 	if o.Now == nil {
 		o.Now = time.Now
 	}
@@ -105,7 +110,7 @@ func (r *Runner) plugin(cfg Config) (*Plugin, error) {
 // Step runs one decision. Exported for tests.
 func (r *Runner) Step(ctx context.Context) {
 	cfg := r.o.Config()
-	if !cfg.Active() || len(cfg.Problems()) > 0 {
+	if !cfg.Active() || len(r.o.Problems(cfg)) > 0 {
 		return
 	}
 	now := r.o.Now()
@@ -178,7 +183,7 @@ func (r *Runner) Status(hasPasscode bool) Status {
 	st := Status{
 		Owner: cfg.Owner, Station: cfg.Station, ID: cfg.ID, Active: cfg.Active(),
 		PositionOptIn: cfg.PositionOptIn, PasscodeSet: hasPasscode,
-		Problems: cfg.Problems(), Health: h,
+		Problems: r.o.Problems(cfg), Health: h,
 	}
 	if st.Problems == nil {
 		st.Problems = []relay.Problem{}
