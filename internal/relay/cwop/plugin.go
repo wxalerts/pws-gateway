@@ -115,7 +115,7 @@ func (p *Plugin) Map(obs relay.Observation) (string, error) {
 // every error text redacted.
 func (p *Plugin) Send(ctx context.Context, msg string) error {
 	if !p.cfg.Active() {
-		return relay.Errorf(relay.CodeNotConfigured, "this station is not relayed by the device")
+		return relay.Errorf(relay.CodeNotConfigured, "the device does not own this relay")
 	}
 	at := p.now()
 	if p.synced != nil && !p.synced() {
@@ -147,7 +147,7 @@ func (p *Plugin) SupportInfo() map[string]any {
 		h.LastError = &e
 	}
 	return map[string]any{
-		"owner": p.cfg.Owner, "station": p.cfg.Station, "id": p.cfg.ID,
+		"owner": p.cfg.Owner, "id": p.cfg.ID,
 		"server": p.cfg.Server, "position_opt_in": p.cfg.PositionOptIn,
 		"passcode_set": p.pass != "", "health": h,
 	}

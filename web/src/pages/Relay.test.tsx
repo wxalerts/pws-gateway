@@ -6,7 +6,6 @@ import { RelayDelivery, RelayForm } from './Relay';
 
 const config: CwopConfig = {
   owner: '',
-  station: '',
   id: '',
   server: '',
   position_opt_in: false,
@@ -69,18 +68,9 @@ describe('RelayDelivery', () => {
 describe('RelayForm', () => {
   it('hides the credentials until the Pi is chosen as sender, and saves the passcode value only via onSave', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
-    render(
-      <RelayForm
-        config={config}
-        stations={[{ key: 'Acurite-5n1:1234:A', name: '' }]}
-        needsPasscode={false}
-        passcodeSet={false}
-        onSave={onSave}
-      />,
-    );
+    render(<RelayForm config={config} needsPasscode={false} passcodeSet={false} onSave={onSave} />);
     expect(screen.queryByLabelText('CWOP ID')).not.toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('Who sends to CWOP'), 'device');
-    await userEvent.selectOptions(screen.getByLabelText('Station'), 'Acurite-5n1:1234:A');
     await userEvent.type(screen.getByLabelText('CWOP ID'), 'cw1234');
     expect(screen.queryByLabelText('Validation code')).not.toBeInTheDocument();
     await userEvent.click(screen.getByLabelText(/Publish my station position/));
@@ -103,7 +93,6 @@ describe('RelayForm', () => {
     render(
       <RelayForm
         config={{ ...config, owner: 'device', id: 'W5XYZ' }}
-        stations={[]}
         needsPasscode
         passcodeSet
         onSave={vi.fn()}

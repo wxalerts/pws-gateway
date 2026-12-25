@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/wxalerts/pws-gateway/internal/model"
+	"github.com/wxalerts/pws-gateway/internal/relay"
 	"github.com/wxalerts/pws-gateway/internal/relay/cwop"
 )
 
@@ -208,6 +209,7 @@ type HomeAssistant struct {
 // owner (see docs/relay/README.md): the Pi sends only for owner "device".
 type Relay struct {
 	CWOP cwop.Config `json:"cwop"`
+	APRS cwop.Config `json:"aprs"`
 }
 
 // GroupNames lists the field groups of the combined record in a stable order.
@@ -403,14 +405,23 @@ func (c *Config) validateUpdates(ve *ValidationError) {
 }
 
 func (c *Config) validateRelay(ve *ValidationError) {
-	for _, p := range c.Relay.CWOP.Problems() {
-		ve.add("relay.cwop: %s (%s)", p.Msg, p.Code)
+	validateRelaySection(ve, "relay.cwop", c.Relay.CWOP, c.Relay.CWOP.Problems())
+	validateRelaySection(ve, "relay.aprs", c.Relay.APRS, c.Relay.APRS.APRSProblems())
+	a, w := c.Relay.APRS, c.Relay.CWOP
+	if a.Active() && w.Active() && a.ID == w.ID {
+		ve.add("relay.aprs.id: use a different callsign or SSID than the CWOP relay")
 	}
-	if strings.ContainsAny(c.Relay.CWOP.CredentialFile, "\x00") {
-		ve.add("relay.cwop.credential_file contains NUL")
+}
+
+func validateRelaySection(ve *ValidationError, name string, c cwop.Config, problems []relay.Problem) {
+	for _, p := range problems {
+		ve.add("%s: %s (%s)", name, p.Msg, p.Code)
 	}
-	if s := c.Relay.CWOP.Station; s != "" && !reKey.MatchString(s) {
-		ve.add("relay.cwop.station %q is not a valid station key", s)
+	if strings.ContainsAny(c.CredentialFile, "\x00") {
+		ve.add("%s.credential_file contains NUL", name)
+	}
+	if c.Station != "" && !reKey.MatchString(c.Station) {
+		ve.add("%s.station %q is not a valid station key", name, c.Station)
 	}
 }
 
