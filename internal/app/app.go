@@ -23,6 +23,7 @@ import (
 	"github.com/wxalerts/pws-gateway/internal/collector/mapping"
 	"github.com/wxalerts/pws-gateway/internal/collector/rtl433"
 	"github.com/wxalerts/pws-gateway/internal/config"
+	"github.com/wxalerts/pws-gateway/internal/homeassistant"
 	"github.com/wxalerts/pws-gateway/internal/model"
 	"github.com/wxalerts/pws-gateway/internal/netcfg"
 	"github.com/wxalerts/pws-gateway/internal/platform"
@@ -116,6 +117,8 @@ type App struct {
 	netcfg  *netcfg.Manager
 	// cwop is the device-owned CWOP relay.
 	cwop *cwop.Runner
+	// ha publishes to the owner's Home Assistant broker.
+	ha *homeassistant.Publisher
 }
 
 type radioRun struct {
@@ -164,6 +167,7 @@ func New(deps Deps) (*App, error) {
 	})
 	a.setupUplink()
 	a.setupRelay()
+	a.setupHomeAssistant()
 	if err := a.setupHardware(); err != nil {
 		_ = st.Close()
 		return nil, err
@@ -288,6 +292,7 @@ func (a *App) Run(ctx context.Context) error {
 	wg.Go(func() { a.claim.Run(ctx) })
 	wg.Go(func() { a.runHardware(ctx) })
 	wg.Go(func() { a.cwop.Run(ctx) })
+	wg.Go(func() { a.ha.Run(ctx) })
 	a.runM6(ctx, wg.Go)
 	wg.Go(func() {
 		if err := a.pipeline.Run(ctx, src); err != nil && ctx.Err() == nil {

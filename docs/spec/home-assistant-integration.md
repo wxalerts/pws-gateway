@@ -22,3 +22,20 @@ network.
   repository) declares in its zeroconf manifest; coordinate the name there
   before building M9.
 - Home Assistant integration is the last build-order item (M9).
+
+## As built: MQTT discovery (issue 37)
+
+The settings page takes a broker URL, username and password. The password is in
+`homeassistant.credential`, not in `config.json`. Every 30 seconds the gateway
+publishes, retained:
+
+- `homeassistant/sensor/pwsgw_<id>_<station>/<field>/config`, one per field of
+  each selected station that has reported a value
+- `pwsgw/<id>/<station>`, the newest values from the last 30 minutes, SI units
+- `pwsgw/<id>/status`, `online` or `offline` (last will)
+
+`<id>` is random, stored with the list of published topics in
+`homeassistant.json`. A field or station that is no longer wanted, and every
+entity when the integration is turned off, is removed with an empty retained
+config. Changing the broker leaves the entities on the old one. The mDNS path is
+not built.
