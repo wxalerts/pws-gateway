@@ -5,6 +5,9 @@ import "github.com/wxalerts/pws-gateway/internal/relay"
 // APRSProblems validates the relay.aprs section: the same settings and packets
 // as CWOP, sent to APRS-IS under the owner's own callsign.
 func (c Config) APRSProblems() []relay.Problem {
+	if c.CredentialFile == "" {
+		c.CredentialFile = "aprs.credential" // the daemon's default
+	}
 	out := c.Problems()
 	add := func(code, msg string) { out = append(out, relay.Problem{Code: code, Msg: msg}) }
 	switch {

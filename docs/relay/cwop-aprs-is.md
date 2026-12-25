@@ -77,7 +77,6 @@ needs no approval.
   "relay": {
     "cwop": {
       "owner": "device",
-      "station": "Acurite-5n1:1234:A",
       "id": "CW1234",
       "credential_file": "cwop.credential",
       "server": "cwop.aprs.net:14580",

@@ -27,6 +27,7 @@ func (a *App) setupHomeAssistant() {
 			}
 		},
 		Stations:  a.haStations,
+		Ready:     func() bool { return a.pipeline.Restored() },
 		StateFile: filepath.Join(a.deps.DataDir, "homeassistant.json"),
 		Logger:    a.log.With("component", "homeassistant"),
 	})

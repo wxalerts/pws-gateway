@@ -85,6 +85,10 @@ func (r relaySource) Latest(ctx context.Context, now time.Time) (relay.Observati
 	a := r.a
 	cfg := a.deps.Config.Get()
 	to := aggregate.Align(now.UTC().Add(-relaySettle), uplink.BucketWidth)
+	// Rain still queued in the writer belongs in the totals.
+	if err := a.writer.Flush(ctx); err != nil {
+		a.log.Warn("flushing rollups before relay", "err", err)
+	}
 	// Sources are decided over the whole day, so that a sensor missing one
 	// bucket does not hand its reading to another.
 	day, err := uplink.Combined(ctx, a.store, cfg, to.Add(-24*time.Hour), to)
@@ -92,14 +96,19 @@ func (r relaySource) Latest(ctx context.Context, now time.Time) (relay.Observati
 		return relay.Observation{}, false, err
 	}
 	rec := day[len(day)-1]
-	if rec.Start.Before(to.Add(-relayLookback)) {
+	// A record with no weather in it (nothing chosen, or everything silent)
+	// is not worth a packet.
+	if rec.Start.Before(to.Add(-relayLookback)) || rec.F == (contract.Fields{}) {
 		return relay.Observation{}, false, nil
 	}
 	obs := relay.Observation{
 		Start: rec.Start, IntervalS: int(uplink.BucketWidth / time.Second),
 		Station: contract.Station{Key: "gateway", N: rec.N, F: rec.F, Meta: rec.Meta},
 	}
-	y, m, d := now.In(time.Local).Date()
+	// The rain windows end where the record does, not now: the newest stored
+	// record can be several minutes old.
+	end := rec.Start.Add(uplink.BucketWidth)
+	y, m, d := rec.Start.In(time.Local).Date()
 	midnight := time.Date(y, m, d, 0, 0, 0, 0, time.Local)
 	var tot relay.RainTotals
 	seen := false
@@ -110,14 +119,16 @@ func (r relaySource) Latest(ctx context.Context, now time.Time) (relay.Observati
 		}
 		seen = true
 		tot.Last24hMM += rain.Sum
-		if !day[i].Start.Before(to.Add(-time.Hour)) {
+		if !day[i].Start.Before(end.Add(-time.Hour)) {
 			tot.Last1hMM += rain.Sum
 		}
 		if !day[i].Start.Before(midnight) {
 			tot.SinceMidnightMM += rain.Sum
 		}
 	}
-	if seen {
+	// Without rain in this record the gauge is silent, and totals built from
+	// earlier records would report dry weather.
+	if seen && rec.F.RainMM != nil {
 		obs.Rain = &tot
 	}
 	return obs, true, nil

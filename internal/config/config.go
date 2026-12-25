@@ -204,14 +204,14 @@ type HomeAssistant struct {
 	Enabled   bool   `json:"enabled"`
 	BrokerURL string `json:"broker_url"`
 	// Username logs in to the broker. The password is in its own file.
-	Username string `json:"username"`
+	Username string `json:"username,omitempty"`
 }
 
 // Relay configures third party relays. Each destination has its own relay
 // owner (see docs/relay/README.md): the Pi sends only for owner "device".
 type Relay struct {
 	CWOP cwop.Config `json:"cwop"`
-	APRS cwop.Config `json:"aprs"`
+	APRS cwop.Config `json:"aprs,omitzero"`
 }
 
 // GroupNames lists the field groups of the combined record in a stable order.
@@ -399,7 +399,7 @@ func (c *Config) validateUpdates(ve *ValidationError) {
 		ve.add("updates.channel %q must be %s or %s", c.Updates.Channel, ChannelStable, ChannelBeta)
 	}
 
-	if c.HomeAssistant.Enabled {
+	if c.HomeAssistant.Enabled || c.HomeAssistant.BrokerURL != "" {
 		if err := validateBrokerURL(c.HomeAssistant.BrokerURL); err != nil {
 			ve.add("homeassistant.broker_url: %v", err)
 		}

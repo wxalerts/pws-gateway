@@ -17,6 +17,13 @@ Background: [Relay plugin topology](../spec/relay-plugin-topology.md),
 Every relayed station has one relay owner per destination: `device`, `server`
 or none.
 
+On the Pi (`device`) the relay sends the gateway's combined record (see below),
+so its setting is one per destination, not per station, and the rules here and
+under Delivery read "station" as "the gateway". The server relay still works
+per station from its registry, so an owner must not enable both for the same
+weather station. A record with no weather fields is not sent. Rain totals end
+at the record sent and are omitted when it carries no rain reading.
+
 | Owner | Pi sends to CWOP | Server sends to CWOP |
 | --- | --- | --- |
 | `device` | yes | no |

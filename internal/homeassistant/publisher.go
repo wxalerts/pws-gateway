@@ -38,6 +38,9 @@ type Settings struct {
 type Options struct {
 	Settings func() Settings
 	Stations func() []Station
+	// Ready reports that Stations is complete. Publishing before that would
+	// remove the entities of stations not yet restored. nil means ready.
+	Ready func() bool
 	// StateFile remembers the gateway's topic id and the discovery topics it
 	// published, so they can be removed after a restart.
 	StateFile string
@@ -56,6 +59,10 @@ type Status struct {
 type saved struct {
 	ID     string   `json:"id"`
 	Topics []string `json:"topics"`
+	// The broker last used, so entities can be removed after the settings
+	// are cleared.
+	Broker   string `json:"broker,omitempty"`
+	Username string `json:"username,omitempty"`
 }
 
 // Publisher owns the connection to the owner's broker.
@@ -65,8 +72,9 @@ type Publisher struct {
 	// fresh is set on every new connection: retained topics are sent again.
 	fresh atomic.Bool
 
-	mu     sync.Mutex
-	status Status
+	mu      sync.Mutex
+	status  Status
+	sensors int // len(state.Topics), readable from the client goroutines
 
 	// Only Run's goroutine touches these.
 	cm    *autopaho.ConnectionManager
@@ -96,7 +104,7 @@ func (p *Publisher) Status() Status {
 func (p *Publisher) setStatus(state, errText string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.status = Status{State: state, Error: errText, Sensors: len(p.state.Topics)}
+	p.status = Status{State: state, Error: errText, Sensors: p.sensors}
 }
 
 // Run publishes until ctx ends.
@@ -142,7 +150,13 @@ func (p *Publisher) save() {
 }
 
 func (p *Publisher) step(ctx context.Context) {
+	if p.o.Ready != nil && !p.o.Ready() {
+		return
+	}
 	s := p.o.Settings()
+	if !s.Enabled && s.BrokerURL == "" {
+		s.BrokerURL, s.Username = p.state.Broker, p.state.Username
+	}
 	// Disabled with nothing left on the broker: stay away from it.
 	if s.BrokerURL == "" || (!s.Enabled && len(p.state.Topics) == 0) {
 		p.close()
@@ -207,13 +221,17 @@ func (p *Publisher) connect(ctx context.Context, s Settings) error {
 		return err
 	}
 	p.cm, p.using = cm, s
+	if p.state.Broker != s.BrokerURL || p.state.Username != s.Username {
+		p.state.Broker, p.state.Username = s.BrokerURL, s.Username
+		p.save()
+	}
 	return nil
 }
 
-func (p *Publisher) send(ctx context.Context, topic string, payload []byte) error {
+func (p *Publisher) send(ctx context.Context, topic string, payload []byte, retain bool) error {
 	ctx, cancel := context.WithTimeout(ctx, opTimeout)
 	defer cancel()
-	_, err := p.cm.Publish(ctx, &paho.Publish{Topic: topic, Payload: payload, QoS: 1, Retain: true})
+	_, err := p.cm.Publish(ctx, &paho.Publish{Topic: topic, Payload: payload, QoS: 1, Retain: retain})
 	return err
 }
 
@@ -222,7 +240,7 @@ func (p *Publisher) send(ctx context.Context, topic string, payload []byte) erro
 func (p *Publisher) publish(ctx context.Context, enabled bool) error {
 	if p.fresh.Swap(false) {
 		clear(p.sent)
-		if err := p.send(ctx, statusTopic(p.state.ID), []byte("online")); err != nil {
+		if err := p.send(ctx, statusTopic(p.state.ID), []byte("online"), true); err != nil {
 			return err
 		}
 	}
@@ -243,11 +261,14 @@ func (p *Publisher) publish(ctx context.Context, enabled bool) error {
 		if slices.Contains(topics, old) {
 			continue
 		}
-		if err := p.send(ctx, old, nil); err != nil { // an empty retained config removes the entity
+		if err := p.send(ctx, old, nil, true); err != nil { // an empty retained config removes the entity
 			return err
 		}
 		delete(p.sent, old)
 	}
+	p.mu.Lock()
+	p.sensors = len(topics)
+	p.mu.Unlock()
 	// Recorded before publishing, so a crash halfway leaves nothing untracked.
 	if !slices.Equal(topics, p.state.Topics) {
 		p.state.Topics = topics
@@ -257,13 +278,15 @@ func (p *Publisher) publish(ctx context.Context, enabled bool) error {
 		if p.sent[m.topic] == string(m.payload) {
 			continue
 		}
-		if err := p.send(ctx, m.topic, m.payload); err != nil {
+		if err := p.send(ctx, m.topic, m.payload, true); err != nil {
 			return err
 		}
 		p.sent[m.topic] = string(m.payload)
 	}
+	// Values are not retained: a broker or Home Assistant restart must not
+	// replay old readings as fresh ones.
 	for _, m := range states {
-		if err := p.send(ctx, m.topic, m.payload); err != nil {
+		if err := p.send(ctx, m.topic, m.payload, false); err != nil {
 			return err
 		}
 	}
@@ -277,7 +300,7 @@ func (p *Publisher) close() {
 	ctx, cancel := context.WithTimeout(context.Background(), opTimeout)
 	defer cancel()
 	if p.up.Load() {
-		_ = p.send(ctx, statusTopic(p.state.ID), []byte("offline")) //nolint:errcheck // best effort
+		_ = p.send(ctx, statusTopic(p.state.ID), []byte("offline"), true) //nolint:errcheck // best effort
 	}
 	_ = p.cm.Disconnect(ctx) //nolint:errcheck // it is being dropped either way
 	p.cm = nil
