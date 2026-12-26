@@ -18,7 +18,7 @@ import (
 var rawOnPurpose = map[string][]string{
 	"Acurite-5n1":    {"message_type", "mic", "sequence_num"},
 	"Acurite-609TXC": {"mic", "status"},
-	// Tyre pressure sensor from a passing car, not a weather station.
+	// Tire pressure sensor from a passing car, not a weather station.
 	"Hyundai-VDO": {"flags", "maybe_battery", "mic", "repeat", "state", "type"},
 }
 
@@ -46,6 +46,9 @@ func ruleFields(modelName, source string) []string {
 // mapped to a canonical field, nor raw with approval.
 func unaccountedKeys(msg *rtl433.Message, r *model.Reading, approved []string) []string {
 	var out []string
+	// One key fills each field. A second key for it must be in raw, or the
+	// mapper dropped it.
+	filled := map[string]bool{}
 	for k := range msg.Data {
 		if _, inRaw := r.Raw[k]; inRaw {
 			if !slices.Contains(approved, k) {
@@ -56,17 +59,30 @@ func unaccountedKeys(msg *rtl433.Message, r *model.Reading, approved []string) [
 		if metadataKeys[k] {
 			continue
 		}
-		mapped := slices.ContainsFunc(ruleFields(msg.Model, k), func(field string) bool {
-			_, isField := r.Fields[field]
-			_, isFlag := r.Flags[field]
-			return isField || isFlag
-		})
-		if !mapped {
+		field := filledField(r, ruleFields(msg.Model, k))
+		if field == "" {
 			out = append(out, fmt.Sprintf("key %q of %s is neither canonical nor in raw", k, msg.Model))
+			continue
 		}
+		if filled[field] {
+			out = append(out, fmt.Sprintf("two keys of %s claim %s and neither is in raw", msg.Model, field))
+		}
+		filled[field] = true
 	}
 	slices.Sort(out)
 	return out
+}
+
+// filledField returns the first of fields that r carries, or "".
+func filledField(r *model.Reading, fields []string) string {
+	for _, f := range fields {
+		_, isField := r.Fields[f]
+		_, isFlag := r.Flags[f]
+		if isField || isFlag {
+			return f
+		}
+	}
+	return ""
 }
 
 func TestEveryRealCaptureKeyIsAccountedFor(t *testing.T) {
@@ -140,5 +156,17 @@ func TestUnaccountedKeys(t *testing.T) {
 				t.Errorf("got %v, want %d problems", got, c.want)
 			}
 		})
+	}
+}
+
+func TestDroppedSecondSourceIsReported(t *testing.T) {
+	msg, err := (&rtl433.Decoder{}).Decode([]byte(`{"model":"X","id":1,"temperature_C":20,"temperature_F":68}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A reading from a mapper that lost temperature_F instead of keeping it raw.
+	r := model.Reading{Model: "X", ID: "1", Fields: map[string]float64{model.FieldTempC: 20}}
+	if got := unaccountedKeys(msg, &r, nil); len(got) != 1 {
+		t.Errorf("got %v, want 1 problem", got)
 	}
 }
