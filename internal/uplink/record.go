@@ -79,7 +79,8 @@ func copyField(dst, src *contract.Fields, name string) {
 // buckets; with several candidates and no mapping the group is left out, which
 // is exactly what the server composite did before contract v2 (null, not a
 // guess). Reporting is judged over the whole range so a sensor that misses one
-// bucket does not hand the group to another sensor for that bucket.
+// bucket does not hand the group to another sensor for that bucket. A chosen
+// sensor that goes stale is replaced bucket by bucket, see bucketSources.
 func groupSources(cfg config.Config, buckets []contract.Bucket) map[string]string {
 	cands := map[string]map[string]bool{}
 	for i := range buckets {
@@ -115,13 +116,15 @@ func groupSources(cfg config.Config, buckets []contract.Bucket) map[string]strin
 // regular cycle and false for a resync; only a normal bucket that closed
 // recently is live.
 func combineBuckets(cfg config.Config, buckets []contract.Bucket, now time.Time, normal, synced bool) []contract.Record {
-	src := groupSources(cfg, buckets)
+	chosen := groupSources(cfg, buckets)
+	h := heardIn(buckets)
 	out := make([]contract.Record, 0, len(buckets))
 	for i := range buckets {
 		b := &buckets[i]
 		if len(b.Stations) == 0 {
 			continue
 		}
+		src := bucketSources(chosen, h, b)
 		rec := contract.Record{
 			Start:  b.Start,
 			Live:   normal && now.Sub(b.Start.Add(BucketWidth)) <= maxLiveAge,

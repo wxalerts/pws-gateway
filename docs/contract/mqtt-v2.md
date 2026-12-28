@@ -62,11 +62,20 @@ to a composite station. In v2 the aggregation moves to the gateway:
 - With no setting a group is supplied by the only selected sensor that reports
   it; with several candidates and no setting the group is left out. That is the
   rule the server composite had, kept so nothing changes silently.
+- A chosen sensor that goes stale is stood in for (issue 43). While it has been
+  heard within 15 minutes of a bucket (three buckets, before or after) the group
+  is its alone, and a bucket it missed is a gap. Outside that window the group
+  comes from another selected sensor heard in the bucket: the one carrying the
+  most fields of the group, then the strongest `rssi_db`, then the lowest key.
+  The chosen sensor takes the group back in the first bucket it is heard again.
+  A group nothing else reports is left out. To keep a sensor from standing in
+  for a reading, turn that field off for it on the Stations page.
 - `battery_ok` is the worst case over the sensors that supplied a field.
 - `meta.alt_m` comes from the pressure source and `meta.wind_height_m` from the
   wind source. The server still derives sea level pressure and 10 m wind.
-- `src` (field name to sensor key) says who supplied what. It is for support
-  and display and is only sent when more than one sensor contributed.
+- `src` (field name to sensor key) says who supplied what, a stand-in
+  included. It is for support and display and is only sent when more than one
+  sensor contributed.
 - `raw` keeps the unmapped decoder fields of every sensor heard in the bucket,
   keyed by sensor key. These are the kept raw samples.
 - `n` is the packet count over every sensor heard in the bucket. `sig` is the

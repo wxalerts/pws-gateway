@@ -69,7 +69,10 @@ them: `no_data`, `no_position`, `bad_id`, `time_unsynced`, `connect`, `login`,
 
 The Pi relays the gateway's combined record (issue 42): each kind of reading
 from the station chosen in `composite`, as uploaded to WxAlerts. "Selected
-station" below means that record on the Pi.
+station" below means that record on the Pi. When the chosen station has been
+silent for 15 minutes another selected station that reports the reading stands
+in for it (issue 43, see the contract), so one dead sensor does not blank the
+packet.
 
 From the `obs` bucket (see the contract): `start`, `interval_s`, and for the
 selected station `n`, `meta.alt_m`, `meta.wind_height_m` and `f`. Plus:
