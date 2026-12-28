@@ -30,7 +30,7 @@ func twoSensors(start time.Time) []contract.Bucket {
 
 func TestCombineAmbiguousGroupsAreLeftOut(t *testing.T) {
 	start := time.Date(2026, 11, 16, 14, 0, 0, 0, time.UTC)
-	rec := combineBuckets(config.Config{}, twoSensors(start), start.Add(10*time.Minute), true, true)
+	rec := combineBuckets(config.Config{}, twoSensors(start), nil, start.Add(10*time.Minute), true, true)
 	if len(rec) != 1 {
 		t.Fatalf("got %d records, want 1", len(rec))
 	}
@@ -57,7 +57,7 @@ func TestCombineAmbiguousGroupsAreLeftOut(t *testing.T) {
 func TestCombineOwnerMapping(t *testing.T) {
 	start := time.Date(2026, 11, 16, 14, 0, 0, 0, time.UTC)
 	cfg := config.Config{Composite: map[string]string{"temperature": "B:2:", "wind": "A:1:"}}
-	r := combineBuckets(cfg, twoSensors(start), start.Add(10*time.Minute), true, true)[0]
+	r := combineBuckets(cfg, twoSensors(start), nil, start.Add(10*time.Minute), true, true)[0]
 	if *r.F.TempC.Avg != 19 || *r.F.WindSpeedMS.Avg != 2 {
 		t.Fatalf("owner mapping ignored: temp %v wind %v", *r.F.TempC.Avg, *r.F.WindSpeedMS.Avg)
 	}
@@ -80,7 +80,7 @@ func TestCombineLiveFlag(t *testing.T) {
 		{"old backlog", start.Add(6 * time.Hour), true, false},
 		{"resync", start.Add(10 * time.Minute), false, false},
 	} {
-		if got := combineBuckets(cfg, b, c.now, c.normal, true)[0].Live; got != c.want {
+		if got := combineBuckets(cfg, b, nil, c.now, c.normal, true)[0].Live; got != c.want {
 			t.Errorf("%s: live = %v, want %v", c.name, got, c.want)
 		}
 	}
@@ -88,7 +88,7 @@ func TestCombineLiveFlag(t *testing.T) {
 
 func TestCombineEmptyBucketSkipped(t *testing.T) {
 	start := time.Date(2026, 11, 16, 14, 0, 0, 0, time.UTC)
-	if got := combineBuckets(config.Config{}, []contract.Bucket{{Start: start, Stations: []contract.Station{}}}, start, true, true); len(got) != 0 {
+	if got := combineBuckets(config.Config{}, []contract.Bucket{{Start: start, Stations: []contract.Station{}}}, nil, start, true, true); len(got) != 0 {
 		t.Fatalf("got %d records for a bucket with no station", len(got))
 	}
 }

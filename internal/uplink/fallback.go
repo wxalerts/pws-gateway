@@ -1,11 +1,13 @@
 package uplink
 
 import (
+	"context"
 	"math"
 	"time"
 
 	"github.com/wxalerts/pws-gateway/internal/config"
 	"github.com/wxalerts/pws-gateway/internal/contract"
+	"github.com/wxalerts/pws-gateway/internal/store"
 )
 
 // staleAfter is how long the sensor chosen for a group may go unheard before
@@ -17,44 +19,48 @@ const staleAfter = 3 * BucketWidth
 // sensor reported the group.
 type heard map[string]map[string][]time.Time
 
-func heardIn(buckets []contract.Bucket) heard {
+func heardIn(ranges ...[]contract.Bucket) heard {
 	h := heard{}
-	for i := range buckets {
-		for j := range buckets[i].Stations {
-			st := &buckets[i].Stations[j]
-			for _, g := range config.GroupNames {
-				if !groupHas(&st.F, g) {
-					continue
+	for _, buckets := range ranges {
+		for i := range buckets {
+			for j := range buckets[i].Stations {
+				st := &buckets[i].Stations[j]
+				for _, g := range config.GroupNames {
+					if !groupHas(&st.F, g) {
+						continue
+					}
+					if h[g] == nil {
+						h[g] = map[string][]time.Time{}
+					}
+					h[g][st.Key] = append(h[g][st.Key], buckets[i].Start)
 				}
-				if h[g] == nil {
-					h[g] = map[string][]time.Time{}
-				}
-				h[g][st.Key] = append(h[g][st.Key], buckets[i].Start)
 			}
 		}
 	}
 	return h
 }
 
-// near reports whether the sensor reported the group in a bucket less than
-// staleAfter from at, before or after. Looking both ways keeps a short gap a
-// gap on either side of an outage.
+// near reports whether the sensor reported the group in the bucket at `at` or
+// in one less than staleAfter before it. Only the past counts, so a bucket
+// gets the same answer in the normal cycle and in a later resync.
 func (h heard) near(group, key string, at time.Time) bool {
 	for _, t := range h[group][key] {
-		d := at.Sub(t)
-		if d < 0 {
-			d = -d
-		}
-		if d < staleAfter {
+		if d := at.Sub(t); d >= 0 && d < staleAfter {
 			return true
 		}
 	}
 	return false
 }
 
+// priorBuckets loads the buckets of the stale window before from. They are
+// only evidence of who was heard, see combineBuckets.
+func priorBuckets(ctx context.Context, db *store.Store, cfg config.Config, keys []string, from time.Time) ([]contract.Bucket, error) {
+	return loadBuckets(ctx, db, nil, cfg, keys, from.Add(-staleAfter), from)
+}
+
 // bucketSources decides which sensor supplies each group in one bucket. The
 // chosen sensor (see groupSources) keeps the group while it is heard within
-// staleAfter of the bucket. Once it is stale the group goes to the stand-in
+// staleAfter up to the bucket. Once it is stale the group goes to the stand-in
 // for that bucket, and returns to the chosen sensor when it is heard again.
 func bucketSources(chosen map[string]string, h heard, b *contract.Bucket) map[string]string {
 	out := make(map[string]string, len(chosen))

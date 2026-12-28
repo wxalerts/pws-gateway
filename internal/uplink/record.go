@@ -114,10 +114,12 @@ func groupSources(cfg config.Config, buckets []contract.Bucket) map[string]strin
 // combineBuckets turns the per station buckets of one range into one record
 // per bucket start: the gateway is the weather station. normal is true for the
 // regular cycle and false for a resync; only a normal bucket that closed
-// recently is live.
-func combineBuckets(cfg config.Config, buckets []contract.Bucket, now time.Time, normal, synced bool) []contract.Record {
+// recently is live. prior holds the buckets of the stale window before the
+// range (see priorBuckets): no record is built from them, they only show
+// whether a chosen sensor was heard just before the range began.
+func combineBuckets(cfg config.Config, buckets, prior []contract.Bucket, now time.Time, normal, synced bool) []contract.Record {
 	chosen := groupSources(cfg, buckets)
-	h := heardIn(buckets)
+	h := heardIn(prior, buckets)
 	out := make([]contract.Record, 0, len(buckets))
 	for i := range buckets {
 		b := &buckets[i]

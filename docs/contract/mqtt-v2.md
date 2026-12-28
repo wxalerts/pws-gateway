@@ -63,8 +63,9 @@ to a composite station. In v2 the aggregation moves to the gateway:
   it; with several candidates and no setting the group is left out. That is the
   rule the server composite had, kept so nothing changes silently.
 - A chosen sensor that goes stale is stood in for (issue 43). While it has been
-  heard within 15 minutes of a bucket (three buckets, before or after) the group
-  is its alone, and a bucket it missed is a gap. Outside that window the group
+  heard in a bucket or in the two before it (15 minutes) the group is its
+  alone, and a bucket it missed is a gap. Only earlier buckets count, so a
+  resync rebuilds the same record. After that the group
   comes from another selected sensor heard in the bucket: the one carrying the
   most fields of the group, then the strongest `rssi_db`, then the lowest key.
   The chosen sensor takes the group back in the first bucket it is heard again.
