@@ -1,0 +1,22 @@
+[
+ {
+  "id": 15531,
+  "body": "**MEDIUM: A shared canonical field can conceal a dropped source key**\n\nThe check accepts a key whenever any of its possible target fields exists, even if another source populated that field. For example, if the mapper silently drops temperature_F instead of preserving it in raw when temperature_C is present, both keys pass this check. Track which source populated each canonical field and require unused sources to appear in approved raw data. Add a regression case with both temperature keys, one canonical value and no raw entry.\n\n<!-- cr:8fce4d428c18373b -->",
+  "user": {
+   "login": "codex-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 1060,
+  "created_at": "2026-12-26T16:58:31-06:00",
+  "updated_at": "2026-12-26T17:01:30-06:00",
+  "path": "internal/collector/mapping/captures_test.go",
+  "commit_id": "1283ee44fa22951743d2a87115c8525c1565317e",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -0,0 +56,4 @@\n+\t\tif metadataKeys[k] {\n+\t\t\tcontinue\n+\t\t}\n+\t\tmapped := slices.ContainsFunc(ruleFields(msg.Model, k), func(field string) bool {",
+  "position": 59,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/42#issuecomment-15531",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/42"
+ }
+]

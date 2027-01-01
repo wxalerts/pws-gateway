@@ -1,0 +1,62 @@
+[
+ {
+  "id": 14001,
+  "body": "**HIGH: Release signing runs on the same self-hosted runner as untrusted PR jobs**\n\n`ubuntu-latest` resolves to the only org runner, desktop-clint, which also runs pull request code from forks. Unless every job is fully ephemeral and isolated, a malicious PR can leave behind processes, caches or modified tools that later read the signing key in this job or tamper with release artifacts. Keep sign (and preferably build and publish) on an ephemeral or dedicated runner that never runs PR jobs.\n\n<!-- cr:7aeb73200bc9b1d1 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 895,
+  "created_at": "2026-12-24T09:23:05-06:00",
+  "updated_at": "2026-12-24T09:28:46-06:00",
+  "path": ".github/workflows/release.yml",
+  "commit_id": "af90eb97ca6a0b888a6d11ad8267429ca66cdf60",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -306,3 +306,3 @@\n   sign:\n     name: Sign manifest\n-    runs-on: ubuntu-24.04\n+    runs-on: ubuntu-latest",
+  "position": 308,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39#issuecomment-14001",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39"
+ },
+ {
+  "id": 13999,
+  "body": "**MEDIUM: Fork pull requests now execute on a persistent org machine**\n\nThis is a public repository and these jobs run PR-controlled code (Go tests, npm scripts). On the self-hosted desktop-clint runner, unlike a throwaway hosted VM, that code may reach the host, the Docker socket or the local network. Confirm that jobs run in unprivileged ephemeral containers without the Docker socket and that fork PR runs require maintainer approval, or use a separate isolated runner.\n\n<!-- cr:d0ce002f094e8abb -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 895,
+  "created_at": "2026-12-24T09:23:05-06:00",
+  "updated_at": "2026-12-24T09:23:05-06:00",
+  "path": ".github/workflows/ci.yml",
+  "commit_id": "d78d34b5ec34890fa0ef9b4f2e58922a2e01d595",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -42,3 +46,3 @@\n   go:\n     name: Go (amd64)\n-    runs-on: ubuntu-24.04\n+    runs-on: ubuntu-latest",
+  "position": 48,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39#issuecomment-13999",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39"
+ },
+ {
+  "id": 14000,
+  "body": "**LOW: CI documentation not updated for runner and arm64 changes**\n\nThe removed comment pointed to docs/ci.md for GitHub hosted arm64 runners, and the PR says no docs are needed. The repo rule \"Docs move with the change\" requires updating docs that describe this: say that jobs use the org runner and that arm64 is skipped unless `ARM64_RUNNER` is true.\n\n<!-- cr:6107d72882889711 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 895,
+  "created_at": "2026-12-24T09:23:05-06:00",
+  "updated_at": "2026-12-24T09:23:05-06:00",
+  "path": ".github/workflows/ci.yml",
+  "commit_id": "d78d34b5ec34890fa0ef9b4f2e58922a2e01d595",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -95,1 +97,4 @@\n     name: Go (arm64)\n+    # No arm64 runner is registered yet. Set the repository variable\n+    # ARM64_RUNNER to true once one exists with the label ubuntu-24.04-arm.\n+    if: ${{ vars.ARM64_RUNNER == 'true' }}",
+  "position": 100,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39#issuecomment-14000",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39"
+ }
+]

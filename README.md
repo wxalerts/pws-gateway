@@ -22,6 +22,8 @@ Numbers refer to Forgejo. See [raw records](raw/items) for metadata, discussion 
 - [#40](issues/0040.md) (closed) govulncheck fails on main: Go toolchain 1.26.11 and x/net v0.62.0
 - [#43](issues/0043.md) (open) Fall back to a secondary sensor when the chosen one is silent or stale
 
+Inline review threads are in [review comments](raw/review-comments), named by pull request number and review ID.
+
 ## Pull requests (25)
 
 - [#14](pulls/0014.md) (closed) Bump the go-minor-patch group with 2 updates

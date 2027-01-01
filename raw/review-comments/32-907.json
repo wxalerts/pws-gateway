@@ -1,0 +1,62 @@
+[
+ {
+  "id": 14066,
+  "body": "**LOW: With -speed above 1, payload timestamps run into the future**\n\n`now()` scales elapsed time and also supplies `sent`, bucket starts and tel `ts`. At `-speed 15` for 30 minutes, data is stamped up to 7 hours ahead of real time, which a server may reject or store as future weather, skewing the load test. Keep the accelerated clock for scheduling but stamp payloads in wall time, or document the drift in the README.\n\n<!-- cr:bda56d4741d67158 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 907,
+  "created_at": "2026-12-24T09:36:47-06:00",
+  "updated_at": "2026-12-24T09:36:47-06:00",
+  "path": "tools/fleetsim/fleet.go",
+  "commit_id": "ad5178e67c2e1605832f5e1dc5178c9278fa3dc8",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -0,0 +68,4 @@\n+\n+// now is the simulated time: real time from the start, times the speed.\n+func (f *fleet) now() time.Time {\n+\treturn f.epoch.Add(time.Duration(float64(time.Since(f.epoch)) * f.cfg.Speed)).UTC()",
+  "position": 71,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32#issuecomment-14066",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32"
+ },
+ {
+  "id": 14067,
+  "body": "**MEDIUM: Default password seed makes every simulated device login predictable**\n\n`-secret` defaults to `fleetsim`, and this repository is public. Anyone can compute the password for every `d_simNNNNNN` user. If a `-users` file made with the default is loaded into a reachable broker (the case `-allow-remote` allows), outsiders can connect and publish as those devices. Drop the default: require `-secret` for `-users` and for remote brokers, or generate a random seed and print it.\n\n<!-- cr:09fe526d13e73609 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 907,
+  "created_at": "2026-12-24T09:36:47-06:00",
+  "updated_at": "2026-12-24T09:38:53-06:00",
+  "path": "tools/fleetsim/main.go",
+  "commit_id": "ad5178e67c2e1605832f5e1dc5178c9278fa3dc8",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -0,0 +40,4 @@\n+\tflag.DurationVar(&cfg.Duration, \"duration\", 30*time.Minute, \"how long to run after the first connect\")\n+\tflag.Float64Var(&cfg.Speed, \"speed\", 1, \"schedule speed factor: 15 fits a 15 minute cycle in a minute\")\n+\tflag.Float64Var(&cfg.ConnectRate, \"connect-rate\", 200, \"new connections per second while starting\")\n+\tflag.StringVar(&cfg.Secret, \"secret\", \"fleetsim\", \"seed for the per-device passwords\")",
+  "position": 43,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32#issuecomment-14067",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32"
+ },
+ {
+  "id": 14068,
+  "body": "**LOW: -report 0 or a negative value panics**\n\n`time.NewTicker` panics on a non-positive duration, and `every` is never validated. The panic happens after the fleet goroutine has started. Reject `every <= 0` next to `cfg.validate()`.\n\n<!-- cr:e34a3a0ad3aca9db -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 907,
+  "created_at": "2026-12-24T09:36:47-06:00",
+  "updated_at": "2026-12-24T09:36:47-06:00",
+  "path": "tools/fleetsim/main.go",
+  "commit_id": "ad5178e67c2e1605832f5e1dc5178c9278fa3dc8",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -0,0 +67,4 @@\n+\t\tdefer close(done)\n+\t\tf.run(ctx)\n+\t}()\n+\ttick := time.NewTicker(every)",
+  "position": 70,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32#issuecomment-14068",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32"
+ }
+]

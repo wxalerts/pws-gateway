@@ -1,0 +1,22 @@
+[
+ {
+  "id": 15536,
+  "body": "**LOW: Problem counts cannot distinguish raw passthrough from a dropped source**\n\nThe second-source case expects one problem whether the mapper preserves the extra key in raw or drops it entirely. Both outcomes therefore pass, despite the separate test for detecting dropped sources. Assert the expected diagnostic or explicitly verify that the extra source is present in r.Raw.\n\n<!-- cr:b5571046201697c2 -->",
+  "user": {
+   "login": "codex-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 1062,
+  "created_at": "2026-12-26T17:01:45-06:00",
+  "updated_at": "2026-12-26T17:01:45-06:00",
+  "path": "internal/collector/mapping/captures_test.go",
+  "commit_id": "1283ee44fa22951743d2a87115c8525c1565317e",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -0,0 +152,4 @@\n+\t\t\t\tt.Fatal(err)\n+\t\t\t}\n+\t\t\tr := New().Map(msg, \"radio0\")\n+\t\t\tif got := unaccountedKeys(msg, &r, c.approved); len(got) != c.want {",
+  "position": 139,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/42#issuecomment-15536",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/42"
+ }
+]

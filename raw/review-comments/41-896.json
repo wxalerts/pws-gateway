@@ -1,0 +1,42 @@
+[
+ {
+  "id": 14004,
+  "body": "**LOW: CI docs not updated for the runner and trigger changes**\n\nCI moves from GitHub hosted runners to the org runner, arm64 tests are now skipped unless `ARM64_RUNNER` is set, and docs-only changes no longer trigger CI. The removed comment pointed to docs/ci.md, but the PR says no docs are needed, and the repo rules require docs to move with the change. Update docs/ci.md, including that arm64, the shipping architecture, is currently not tested.\n\n<!-- cr:fadf284a1a1d0725 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 896,
+  "created_at": "2026-12-24T09:24:51-06:00",
+  "updated_at": "2026-12-24T09:24:51-06:00",
+  "path": ".github/workflows/ci.yml",
+  "commit_id": "d78d34b5ec34890fa0ef9b4f2e58922a2e01d595",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -1,6 +1,6 @@\n # Continuous integration for pull requests and pushes to main.\n #\n-# Every job runs on a free GitHub hosted runner (public repository). No job\n+# Every job runs on the org runner (label ubuntu-latest). No job",
+  "position": 3,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/41#issuecomment-14004",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/41"
+ },
+ {
+  "id": 14005,
+  "body": "**MEDIUM: Release signing shares the org runner with pull request code**\n\nThe `sign` job now uses the same `ubuntu-latest` org runner label that ci.yml uses for pull requests, including forks of this public repository. Unless that runner is ephemeral and isolated per job, untrusted PR code could persist on it (tool cache, Docker daemon, background process) and capture the signing key during a later tag build. Confirm the runner gives each job a fresh environment, or run `sign` (and ideally `build` and `publish`) on a dedicated runner that never takes PR jobs.\n\n<!-- cr:91b6b01e59b9f198 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 896,
+  "created_at": "2026-12-24T09:24:51-06:00",
+  "updated_at": "2026-12-24T09:24:51-06:00",
+  "path": ".github/workflows/release.yml",
+  "commit_id": "af90eb97ca6a0b888a6d11ad8267429ca66cdf60",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -306,3 +306,3 @@\n   sign:\n     name: Sign manifest\n-    runs-on: ubuntu-24.04\n+    runs-on: ubuntu-latest",
+  "position": 308,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/41#issuecomment-14005",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/41"
+ }
+]

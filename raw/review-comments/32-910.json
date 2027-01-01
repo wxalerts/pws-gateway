@@ -1,0 +1,42 @@
+[
+ {
+  "id": 14080,
+  "body": "**MEDIUM: Documented run command omits -secret, so every login is rejected**\n\nLine 10 writes the users file with passwords derived from `SEED`, but this command has no `-secret`, so `run` falls back to `localSecret` (\"fleetsim\"). A user who loads `users.csv` and runs these two lines gets authentication failures for every device. Add `-secret SEED` to the second command.\n\n<!-- cr:054915a4cbcd4aa9 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 910,
+  "created_at": "2026-12-24T09:39:22-06:00",
+  "updated_at": "2026-12-24T09:41:45-06:00",
+  "path": "tools/fleetsim/README.md",
+  "commit_id": "ad5178e67c2e1605832f5e1dc5178c9278fa3dc8",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -0,0 +8,4 @@\n+\n+```\n+go run ./tools/fleetsim -devices 10000 -secret SEED -users users.csv\n+go run ./tools/fleetsim -devices 10000 -duration 30m",
+  "position": 11,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32#issuecomment-14080",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32"
+ },
+ {
+  "id": 14081,
+  "body": "**LOW: Package comment's -users example fails without -secret**\n\n`run` returns \"-secret is required with -users or -allow-remote\" when `-users` is given without a secret, so this example exits with an error. Add `-secret SEED` here and to the run example that uses those logins.\n\n<!-- cr:dfc9a13abcb9ef56 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 910,
+  "created_at": "2026-12-24T09:39:22-06:00",
+  "updated_at": "2026-12-24T09:42:17-06:00",
+  "path": "tools/fleetsim/main.go",
+  "commit_id": "ad5178e67c2e1605832f5e1dc5178c9278fa3dc8",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -0,0 +1,128 @@\n+// Command fleetsim connects many simulated gateways to a test broker, so the\n+// server side and the send jitter can be exercised before real devices exist.\n+//\n+//\tfleetsim -devices 10000 -users users.csv            # write the logins, then exit",
+  "position": 4,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32#issuecomment-14081",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/32"
+ }
+]

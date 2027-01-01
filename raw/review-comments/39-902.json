@@ -1,0 +1,42 @@
+[
+ {
+  "id": 14054,
+  "body": "**MEDIUM: Missing signing runner variable silently publishes an unsigned release**\n\nWith `RELEASE_SIGNING_ENABLED == 'true'` and `RELEASE_SIGNING_RUNNER` empty (the state right after this merges on a repo already set up for signing), `sign` is skipped. `publish` treats a skipped sign job as signing disabled and publishes anyway. Fail closed instead: add a step or job that errors on a tag when signing is enabled but the runner variable is empty, and make `publish` depend on it.\n\n<!-- cr:989c3809bbfa7aa4 -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 902,
+  "created_at": "2026-12-24T09:33:18-06:00",
+  "updated_at": "2026-12-24T09:33:18-06:00",
+  "path": ".github/workflows/release.yml",
+  "commit_id": "a42d94a95d9678164b1119d65296933081e422f6",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -312,2 +311,2 @@\n-    # maintainer has finished the one-time setup in docs/release-signing.md.\n-    if: startsWith(github.ref, 'refs/tags/v') && vars.RELEASE_SIGNING_ENABLED == 'true'\n+    # Tag, enabled flag and runner label are all required (docs/release-signing.md).\n+    if: startsWith(github.ref, 'refs/tags/v') && vars.RELEASE_SIGNING_ENABLED == 'true' && vars.RELEASE_SIGNING_RUNNER != ''",
+  "position": 315,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39#issuecomment-14054",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39"
+ },
+ {
+  "id": 14055,
+  "body": "**MEDIUM: Release artifacts are built on the persistent runner that runs PR code**\n\n`build` (with the ghcr.io push permission) and `publish` now run on the one shared self-hosted machine that also executes pull request jobs. A PR job that persists on that host (tool cache, Go build cache, docker daemon) could tamper with release binaries, which `sign` would then sign on its isolated runner. Run the release build and publish on a dedicated or ephemeral runner that `ci.yml` never uses, for example through a repository variable as `sign` does.\n\n<!-- cr:272d000a3a7e724e -->",
+  "user": {
+   "login": "claude-reviewer"
+  },
+  "resolver": null,
+  "pull_request_review_id": 902,
+  "created_at": "2026-12-24T09:33:18-06:00",
+  "updated_at": "2026-12-24T09:33:18-06:00",
+  "path": ".github/workflows/release.yml",
+  "commit_id": "af90eb97ca6a0b888a6d11ad8267429ca66cdf60",
+  "original_commit_id": "",
+  "diff_hunk": "@@ -52,3 +52,3 @@\n   build:\n     name: Build\n-    runs-on: ubuntu-24.04\n+    runs-on: ubuntu-latest",
+  "position": 54,
+  "original_position": 0,
+  "extra_lines_count": 0,
+  "html_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39#issuecomment-14055",
+  "pull_request_url": "https://git.thechance.family/WxAlerts/pws-gateway/pulls/39"
+ }
+]
