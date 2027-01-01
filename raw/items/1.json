@@ -7,10 +7,8 @@
   "user": {
    "id": -1,
    "login": "Ghost",
-   "login_name": "",
    "source_id": 0,
    "full_name": "",
-   "email": "",
    "avatar_url": "https://git.thechance.family/assets/img/avatar_default.png",
    "html_url": "",
    "language": "",
@@ -104,10 +102,8 @@
    "user": {
     "id": -1,
     "login": "Ghost",
-    "login_name": "",
     "source_id": 0,
     "full_name": "",
-    "email": "ghost@noreply.git.thechance.family",
     "avatar_url": "https://git.thechance.family/assets/img/avatar_default.png",
     "html_url": "",
     "language": "",
@@ -135,6 +131,8 @@
    "updated_at": "2026-11-17T13:42:22-06:00"
   }
  ],
+ "assets": [],
+ "pull": null,
  "timeline": [
   {
    "id": 31,
@@ -145,10 +143,8 @@
    "user": {
     "id": -1,
     "login": "Ghost",
-    "login_name": "",
     "source_id": 0,
     "full_name": "",
-    "email": "ghost@noreply.git.thechance.family",
     "avatar_url": "https://git.thechance.family/assets/img/avatar_default.png",
     "html_url": "",
     "language": "",
@@ -193,10 +189,8 @@
    "dependent_issue": null
   }
  ],
- "assets": [],
- "comment_assets": {},
- "pull": null,
  "reviews": [],
+ "comment_assets": {},
  "reactions": [],
  "comment_reactions": {}
 }

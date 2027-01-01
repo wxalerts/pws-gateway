@@ -7,10 +7,8 @@
   "user": {
    "id": -1,
    "login": "Ghost",
-   "login_name": "",
    "source_id": 0,
    "full_name": "",
-   "email": "",
    "avatar_url": "https://git.thechance.family/assets/img/avatar_default.png",
    "html_url": "",
    "language": "",
@@ -87,6 +85,8 @@
   "pin_order": 0
  },
  "comments": [],
+ "assets": [],
+ "pull": null,
  "timeline": [
   {
    "id": 7296,
@@ -97,10 +97,8 @@
    "user": {
     "id": 13,
     "login": "jacksonnrausch",
-    "login_name": "",
     "source_id": 0,
     "full_name": "Jackson Rausch",
-    "email": "jacksonnrausch@noreply.git.thechance.family",
     "avatar_url": "https://git.thechance.family/avatars/8702a698f5b37171318d8ed7f77d4447",
     "html_url": "https://git.thechance.family/jacksonnrausch",
     "language": "",
@@ -153,10 +151,8 @@
    "user": {
     "id": 13,
     "login": "jacksonnrausch",
-    "login_name": "",
     "source_id": 0,
     "full_name": "Jackson Rausch",
-    "email": "jacksonnrausch@noreply.git.thechance.family",
     "avatar_url": "https://git.thechance.family/avatars/8702a698f5b37171318d8ed7f77d4447",
     "html_url": "https://git.thechance.family/jacksonnrausch",
     "language": "",
@@ -196,10 +192,8 @@
     "user": {
      "id": 13,
      "login": "jacksonnrausch",
-     "login_name": "",
      "source_id": 0,
      "full_name": "Jackson Rausch",
-     "email": "jacksonnrausch@gmail.com",
      "avatar_url": "https://git.thechance.family/avatars/8702a698f5b37171318d8ed7f77d4447",
      "html_url": "https://git.thechance.family/jacksonnrausch",
      "language": "en-US",
@@ -270,10 +264,8 @@
    "user": {
     "id": 1,
     "login": "cchance",
-    "login_name": "",
     "source_id": 0,
     "full_name": "Clint Chance",
-    "email": "cchance@noreply.git.thechance.family",
     "avatar_url": "https://git.thechance.family/avatars/e845a11aa429d3a55b25cbd0d3979894717244a8c5cad6fd072af2d00edf3be1",
     "html_url": "https://git.thechance.family/cchance",
     "language": "",
@@ -326,10 +318,8 @@
    "user": {
     "id": 1,
     "login": "cchance",
-    "login_name": "",
     "source_id": 0,
     "full_name": "Clint Chance",
-    "email": "cchance@noreply.git.thechance.family",
     "avatar_url": "https://git.thechance.family/avatars/e845a11aa429d3a55b25cbd0d3979894717244a8c5cad6fd072af2d00edf3be1",
     "html_url": "https://git.thechance.family/cchance",
     "language": "",
@@ -382,10 +372,8 @@
    "user": {
     "id": 1,
     "login": "cchance",
-    "login_name": "",
     "source_id": 0,
     "full_name": "Clint Chance",
-    "email": "cchance@noreply.git.thechance.family",
     "avatar_url": "https://git.thechance.family/avatars/e845a11aa429d3a55b25cbd0d3979894717244a8c5cad6fd072af2d00edf3be1",
     "html_url": "https://git.thechance.family/cchance",
     "language": "",
@@ -438,10 +426,8 @@
    "user": {
     "id": 1,
     "login": "cchance",
-    "login_name": "",
     "source_id": 0,
     "full_name": "Clint Chance",
-    "email": "cchance@noreply.git.thechance.family",
     "avatar_url": "https://git.thechance.family/avatars/e845a11aa429d3a55b25cbd0d3979894717244a8c5cad6fd072af2d00edf3be1",
     "html_url": "https://git.thechance.family/cchance",
     "language": "",
@@ -486,10 +472,8 @@
    "dependent_issue": null
   }
  ],
- "assets": [],
- "comment_assets": {},
- "pull": null,
  "reviews": [],
+ "comment_assets": {},
  "reactions": [],
  "comment_reactions": {}
 }

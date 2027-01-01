@@ -7,10 +7,8 @@
   "user": {
    "id": -1,
    "login": "Ghost",
-   "login_name": "",
    "source_id": 0,
    "full_name": "",
-   "email": "",
    "avatar_url": "https://git.thechance.family/assets/img/avatar_default.png",
    "html_url": "",
    "language": "",
@@ -105,11 +103,11 @@
   "pin_order": 0
  },
  "comments": [],
- "timeline": [],
  "assets": [],
- "comment_assets": {},
  "pull": null,
+ "timeline": [],
  "reviews": [],
+ "comment_assets": {},
  "reactions": [],
  "comment_reactions": {}
 }

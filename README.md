@@ -1,9 +1,8 @@
 # Forgejo archive: wxalerts/pws-gateway
 
-Copy of the issues and pull requests from git.thechance.family, which is being retired.
-Numbers here are Forgejo numbers. Raw API JSON is under `raw/`.
+Numbers refer to Forgejo. See [raw records](raw/items) for metadata, discussion and reviews.
 
-## Issues (16)
+## Issues (17)
 
 - [#1](issues/0001.md) (open) Resolve A/B boot and rollback on a real Pi 3B+
 - [#2](issues/0002.md) (closed) Confirm CWOP ingest status and the APRS-IS login rules for non-ham CWOP IDs
@@ -21,8 +20,9 @@ Numbers here are Forgejo numbers. Raw API JSON is under `raw/`.
 - [#36](issues/0036.md) (closed) Reviewer fails on every PR: scripts/review/coverage.mjs was never committed
 - [#37](issues/0037.md) (closed) CI never starts: jobs ask for ubuntu-24.04 and ubuntu-24.04-arm, the runner offers ubuntu-latest
 - [#40](issues/0040.md) (closed) govulncheck fails on main: Go toolchain 1.26.11 and x/net v0.62.0
+- [#43](issues/0043.md) (open) Fall back to a secondary sensor when the chosen one is silent or stale
 
-## Pull requests (23)
+## Pull requests (25)
 
 - [#14](pulls/0014.md) (closed) Bump the go-minor-patch group with 2 updates
 - [#15](pulls/0015.md) (closed) Bump eslint-plugin-react-refresh from 0.4.26 to 0.5.7 in /web in the npm-minor-patch group across 1 directory
@@ -47,6 +47,8 @@ Numbers here are Forgejo numbers. Raw API JSON is under `raw/`.
 - [#38](pulls/0038.md) (closed) Reviewer: add the engine file the coverage.* ignore rule hid
 - [#39](pulls/0039.md) (closed) CI: use the runner label the org has
 - [#41](pulls/0041.md) (closed) Bump Go toolchain to 1.26.12 and x/net to v0.64.0
+- [#42](pulls/0042.md) (open) Check every real capture for unmapped decoder fields
+- [#44](pulls/0044.md) (open) Stand in for a chosen sensor that has gone stale
 
 ## Labels
 
