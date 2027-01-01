@@ -59,7 +59,8 @@ type Config struct {
 	// Composite maps a field group (see FieldGroups) to the station key that
 	// supplies it in the combined record the gateway uplinks. A group with no
 	// entry uses the only selected station that reports it; with several and
-	// no entry the group is left out. Contract v2 moved this choice from the
+	// no entry the group is left out. A chosen station that goes stale is
+	// stood in for by another one. Contract v2 moved this choice from the
 	// server to the device.
 	Composite     map[string]string `json:"composite,omitempty"`
 	Uplink        Uplink            `json:"uplink"`

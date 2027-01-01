@@ -104,11 +104,16 @@ func (u *Uplink) loadBuckets(ctx context.Context, cfg config.Config, keys []stri
 // Combined returns the gateway's combined records for the buckets in
 // [from, to), oldest first: the same values the uplink sends.
 func Combined(ctx context.Context, db *store.Store, cfg config.Config, from, to time.Time) ([]contract.Record, error) {
-	buckets, err := loadBuckets(ctx, db, nil, cfg, selectedKeys(cfg), from, to)
+	keys := selectedKeys(cfg)
+	buckets, err := loadBuckets(ctx, db, nil, cfg, keys, from, to)
 	if err != nil {
 		return nil, err
 	}
-	return combineBuckets(cfg, buckets, to, false, true), nil
+	prior, err := priorBuckets(ctx, db, cfg, keys, from)
+	if err != nil {
+		return nil, err
+	}
+	return combineBuckets(cfg, buckets, prior, to, false, true), nil
 }
 
 func loadBuckets(ctx context.Context, db *store.Store, collector Collector, cfg config.Config, keys []string, from, to time.Time) ([]contract.Bucket, error) {
@@ -333,11 +338,15 @@ func (b recordBatch) encode(u *Uplink, seq uint64, n int, now time.Time) ([]byte
 
 // batchFor picks the obs shape for this device: the combined v2 record when it
 // holds a user id, else the v1 stations array. normal is false for a resync.
-func (u *Uplink) batchFor(ctx context.Context, cfg config.Config, buckets []contract.Bucket, now time.Time, normal bool) obsBatch {
-	if !u.scope().V2() {
-		return bucketBatch(buckets)
+func (u *Uplink) batchFor(ctx context.Context, cfg config.Config, buckets []contract.Bucket, now time.Time, normal bool) (obsBatch, error) {
+	if !u.scope().V2() || len(buckets) == 0 {
+		return bucketBatch(buckets), nil
 	}
-	return recordBatch(combineBuckets(cfg, buckets, now, normal, u.timeSynced(ctx)))
+	prior, err := priorBuckets(ctx, u.opts.Store, cfg, selectedKeys(cfg), buckets[0].Start)
+	if err != nil {
+		return nil, err
+	}
+	return recordBatch(combineBuckets(cfg, buckets, prior, now, normal, u.timeSynced(ctx))), nil
 }
 
 // emitObs packs buckets into messages and enqueues them, outbox first: the
@@ -351,7 +360,10 @@ func (u *Uplink) batchFor(ctx context.Context, cfg config.Config, buckets []cont
 // passthrough before giving up.
 func (u *Uplink) emitObs(ctx context.Context, st state, buckets []contract.Bucket, now time.Time, advance bool) (int, error) {
 	cfg := u.opts.Config.Get()
-	batch := u.batchFor(ctx, cfg, buckets, now, advance)
+	batch, err := u.batchFor(ctx, cfg, buckets, now, advance)
+	if err != nil {
+		return 0, err
+	}
 	per := NormalBuckets
 	if batch.size() > NormalBuckets {
 		per = MaxReplayBuckets
