@@ -77,3 +77,6 @@ New decoders and models need a recording (AGENTS.md, "Where things go").
    nothing else, and list the edit in this file.
 4. Name it `real/<brand>-<band>-<yyyymmdd>.jsonl` and add a row to the table
    above saying what the capture contains.
+5. Run `go test ./internal/collector/mapping`. It reads every file in `real/`
+   and fails on any key that is neither mapped nor listed in `rawOnPurpose` in
+   `captures_test.go`. Map the key, or list it there if it should stay raw.

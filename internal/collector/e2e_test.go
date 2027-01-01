@@ -4,13 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"math"
-	"sort"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/wxalerts/pws-gateway/internal/aggregate"
-	"github.com/wxalerts/pws-gateway/internal/collector/mapping"
 	"github.com/wxalerts/pws-gateway/internal/collector/rtl433"
 	"github.com/wxalerts/pws-gateway/internal/model"
 )
@@ -259,63 +257,6 @@ func TestRealCaptureBuckets(t *testing.T) {
 func TestVectorMeanAcrossNorth(t *testing.T) {
 	if got := vectorMean([]float64{350, 10}); angleDiff(got, 0) > 1e-9 {
 		t.Fatalf("vectorMean helper = %v", got)
-	}
-}
-
-func TestMappingOfEveryRealLine(t *testing.T) {
-	raw, err := rtl433.ReadLines(realCapture)
-	if err != nil {
-		t.Fatal(err)
-	}
-	metadata := map[string]bool{"time": true, "model": true, "id": true, "channel": true, "protocol": true,
-		"mod": true, "freq": true, "freq1": true, "freq2": true, "rssi": true, "snr": true, "noise": true}
-	ruleTarget := map[string]string{}
-	for _, r := range mapping.DefaultRules {
-		if _, ok := ruleTarget[r.Source]; !ok {
-			ruleTarget[r.Source] = r.Field
-		}
-	}
-	dec := rtl433.Decoder{Location: time.UTC}
-	m := mapping.New()
-	rawKeys := map[string]map[string]bool{}
-	for i, l := range raw {
-		msg, err := dec.Decode(l)
-		if err != nil {
-			t.Fatalf("line %d: %v", i+1, err)
-		}
-		r := m.Map(msg, "radio0")
-		if r.Model != msg.Model || r.ID == "" {
-			t.Fatalf("line %d: identity %q %q", i+1, r.Model, r.ID)
-		}
-		if rawKeys[r.Model] == nil {
-			rawKeys[r.Model] = map[string]bool{}
-		}
-		for k := range msg.Data {
-			if _, inRaw := r.Raw[k]; inRaw {
-				rawKeys[r.Model][k] = true
-				continue
-			}
-			if metadata[k] {
-				continue
-			}
-			field, ok := ruleTarget[k]
-			_, isField := r.Fields[field]
-			_, isFlag := r.Flags[field]
-			if !ok || (!isField && !isFlag) {
-				t.Errorf("line %d: key %q is neither canonical nor in raw", i+1, k)
-			}
-		}
-		if !r.Signal.HasLevel {
-			t.Errorf("line %d: -M level data not parsed", i+1)
-		}
-	}
-	for model, set := range rawKeys {
-		var ks []string
-		for k := range set {
-			ks = append(ks, k)
-		}
-		sort.Strings(ks)
-		t.Logf("%s raw passthrough: %v", model, ks)
 	}
 }
 
